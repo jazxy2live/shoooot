@@ -42,7 +42,10 @@ $samples = Join-Path $env:TEMP 'samples'; New-Item -ItemType Directory -Force $s
 Copy-Item docs/card.png (Join-Path $samples 'Card.png'); Copy-Item docs/touch-icon.png (Join-Path $samples 'Icon.png'); Copy-Item NOTICE (Join-Path $samples 'Notes.txt'); Copy-Item docs/card.png (Join-Path $samples 'Far.png')
 
 $script:run = Start-Process $App -PassThru
-Start-Sleep 5
+# The very first start takes a while on a slow PC.
+for ($i = 0; $i -lt 30 -and -not (Find 'Get it on your phone'); $i++) { Start-Sleep 1 }
+Write-Host "        on screen after about $i s"
+Start-Sleep 1
 $script:port = (Get-NetTCPConnection -OwningProcess $run.Id -State Listen | Select-Object -First 1).LocalPort
 Check "listens (port $port)" ($port -gt 0)
 Check 'shows the pairing code' ([bool](Find 'Get it on your phone'))

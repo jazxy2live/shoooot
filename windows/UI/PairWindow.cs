@@ -87,7 +87,7 @@ sealed class PairWindow : Window
             Quiet("You won't need this window again. Here's all there is to it:"),
             Tip("From your phone", "Share anything and tap Shoot it. The car brings it to the top right of your screen."),
             Tip("To your phone", "Click files in Explorer, or copy some text, and press ", sendKeys()),
-            Tip("The last 24 hours", "Are one press away. After that things are deleted, unless you save them. Press ", showKeys()),
+            Tip("The last 24 hours", "Things are kept for a day, or longer if you save them. To see them again, press ", showKeys()),
             done);
     }
 
@@ -175,7 +175,7 @@ sealed class PairWindow : Window
     /// <summary>A key on the keyboard.</summary>
     private Border Key(string name) => new()
     {
-        Background = raised, BorderBrush = line, BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 0, 7, 1), MinWidth = 22,
-        Child = new TextBlock { Text = name, FontFamily = Looks.Sans, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = ink, HorizontalAlignment = HorizontalAlignment.Center },
+        Background = raised, BorderBrush = line, BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 0, 7, 1), MinWidth = 22, Margin = new Thickness(0, 2, 0, 0),
+        Child = new TextBlock { Text = name, FontFamily = Looks.Sans, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = ink, HorizontalAlignment = HorizontalAlignment.Center, LineHeight = 17, LineStackingStrategy = LineStackingStrategy.BlockLineHeight },
     };
 }
