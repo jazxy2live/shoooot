@@ -74,6 +74,7 @@ static class Native
     [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr window, int index, int value);
     [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr window, StringBuilder name, int size);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string? type, string? title);
 
@@ -103,7 +104,8 @@ static class ExplorerSelection
     {
         var front = Native.GetForegroundWindow();
         var type = Native.ClassOf(front);
-        if (type is not ("CabinetWClass" or "Progman" or "WorkerW")) return null;
+        // A folder that was just minimised still counts as the one in front, though nobody can see it.
+        if (type is not ("CabinetWClass" or "Progman" or "WorkerW") || Native.IsIconic(front)) return null;
         try
         {
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));

@@ -84,16 +84,18 @@ Set-Clipboard 'Copied on Windows'; Start-Sleep 1
 [Hands]::Alt(0x38); Start-Sleep 2; Picture '6-sent-copied'
 [Hands]::Alt(0x38); Start-Sleep -Milliseconds 400; [Hands]::Alt(0x38); Start-Sleep 1; Picture '7-not-twice'
 
-$window.Visible = $true; [Hands]::SetForegroundWindow([IntPtr]$window.HWND) | Out-Null; $window.Visible = $true
 Start-Process explorer "/select,$folder\Notes.txt"; Start-Sleep 4
 [Hands]::Alt(0x38); Start-Sleep 3; Picture '8-sent-selected'
 
-$shell = (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -match 'dropped' } | Select-Object -Last 1
+$shell = (New-Object -ComObject Shell.Application).Windows() | Where-Object { [IntPtr]$_.HWND -eq [Hands]::GetForegroundWindow() } | Select-Object -First 1
 [Hands]::MoveWindow([IntPtr]$shell.HWND, 40, 260, 800, 460, $true) | Out-Null; Start-Sleep 1
+# Explorer hides the ".png".
 $file = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$shell.HWND).FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-  (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Icon.png'))
-$copy = Find 'Send what I copied'
-if ($file -and $copy) { $r = $file.Current.BoundingRectangle; [Hands]::Drag([int]($r.X + 20), [int]($r.Y + $r.Height / 2), $copy.X, $copy.Y) } else { Write-Host "        file: $([bool]$file), car: $([bool]$copy)" }
+  (New-Object System.Windows.Automation.OrCondition (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Icon'),
+    (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Icon.png')))
+$target = Find 'Send what I copied'
+Check 'has a file and the car to try with' ($file -and $target)
+if ($file -and $target) { $r = $file.Current.BoundingRectangle; [Hands]::Drag([int]($r.X + 30), [int]($r.Y + $r.Height / 2), $target.X, ($target.Y - 40)) }
 Start-Sleep 2; Picture '9-dropped-on-car'; [Hands]::Away()
 
 $heard = Receive-Job $listening -Wait; $heard | ForEach-Object { Write-Host "        phone: $_" }
