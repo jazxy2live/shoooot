@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shoooot: from your Android to your Mac</title>
+<meta name="description" content="Share something on your Android phone, and a little red car drives onto your Mac and prints it out.">
+<meta property="og:title" content="Shoooot">
+<meta property="og:description" content="Share something on your Android phone, and a little red car drives onto your Mac and prints it out.">
+<meta property="og:image" content="https://jazxy2live.github.io/shoooot/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff5421'/%3E%3Cpath fill='%23fff' d='M58 24l8 18 20 2-15 13 5 20-18-11-17 11 5-20-15-13 19-2z'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #1b1b1d; --soft: #44505e; --sky: #bcd2e8; --road: #292b30; --on-road: #f4f4f5; --dim: #a9adb6; --signal: #d63c0c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #f4f4f5; --soft: #c0cad6; --sky: #35445a; --road: #131417; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100svh; display: flex; flex-direction: column; font: 18px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--road); }
+  a { color: inherit; text-underline-offset: 3px; }
+
+  .sky { flex: 1; display: flex; flex-direction: column; background: var(--sky); overflow: hidden; }
+  header { width: 100%; max-width: 1080px; margin: 0 auto; padding: clamp(40px, 9vh, 96px) 28px 40px; }
+  h1 { max-width: 15ch; font-size: clamp(38px, 6.6vw, 76px); line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+  .lead { max-width: 46ch; margin-top: 18px; font-size: clamp(18px, 2vw, 21px); color: var(--soft); text-wrap: pretty; }
+
+  /* What you see on the Mac, at its own size. */
+  .scene { margin-top: auto; display: flex; justify-content: flex-end; align-items: flex-end; gap: 10px; padding-right: max(24px, calc(50vw - 516px)); }
+  .car { display: block; width: 240px; height: 126px; flex: none; }
+  .print { flex: none; height: 124px; background: #fff; color: #1b1b1d; box-shadow: 0 2px 5px rgb(0 0 0 / .22); }
+  .photo { padding: 4px; border-radius: 3px; }
+  .photo svg { display: block; height: 100%; }
+  .slip { width: 190px; padding: 12px; font: 12px/1.45 ui-monospace, Menlo, monospace; position: relative;
+
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 4px) no-repeat, conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / 8px 4px repeat-x; }
+  .slip b { display: block; font: 650 14px/1.3 system-ui, sans-serif; }
+  .slip span { opacity: .65; }
+  .slip i { position: absolute; left: 12px; bottom: 16px; padding: 5px 12px; border-radius: 99px; background: #1b1b1d; color: #fff; font: 600 12px/1.3 system-ui, sans-serif; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene { animation: arrive 1.5s cubic-bezier(.12, .75, .25, 1) both; }
+    @keyframes arrive { from { transform: translateX(min(1000px, 110vw)); } }
+  }
+  @media (max-width: 900px) { .scene { padding-right: 18px; } .slip.link { display: none; } }
+  @media (max-width: 700px) { .slip { display: none; } }
+  @media (max-width: 420px) { .photo.wide { display: none; } }
+
+  .road { color: var(--on-road); }
+  .inner { width: 100%; max-width: 1080px; margin: 0 auto; padding: 34px 28px max(34px, env(safe-area-inset-bottom)); }
+  .command { display: flex; align-items: stretch; max-width: 660px; border-radius: 16px; background: #000; overflow: hidden; }
+  .command code { flex: 1; min-width: 0; padding: 20px 22px; font: 500 clamp(15px, 2.1vw, 20px)/1.4 ui-monospace, Menlo, monospace; overflow-x: auto; white-space: nowrap; }
+  .command button { flex: none; min-width: 104px; padding: 0 22px; border: 0; font: 650 17px system-ui, sans-serif; color: #fff; background: var(--signal); cursor: pointer; }
+  .command button:hover { background: #b93109; }
+  .hint { margin-top: 14px; color: var(--dim); max-width: 60ch; }
+  .hint button { padding: 4px 0; border: 0; background: none; font: inherit; color: var(--on-road); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 26px; padding: 0; list-style: none; font-size: 16px; color: var(--dim); }
+  .facts a { color: var(--on-road); }
+  :focus-visible { outline: 3px solid #fff; outline-offset: -3px; border-radius: 6px; }
+</style>
+
+<div class="sky">
+  <header>
+    <h1>From your Android to your Mac, by car.</h1>
+    <p class="lead">Share a photo, a file or some text on your phone. A little red car drives onto your Mac and prints it out, ready to drag anywhere. It drives the other way too.</p>
+  </header>
+  <div class="scene" aria-hidden="true">
+    <img class="car" src="car.png" alt="">
+    <div class="print photo"><svg viewBox="0 0 52 116" width="52"><rect width="52" height="116" fill="#f3f4f8"/><rect width="52" height="18" fill="#3a5ce6"/><g fill="#dfe2ec"><rect x="4" y="26" width="30" height="9" rx="4"/><rect x="4" y="52" width="26" height="9" rx="4"/><rect x="4" y="65" width="36" height="9" rx="4"/><rect x="4" y="91" width="28" height="9" rx="4"/></g><g fill="#3a5ce6"><rect x="16" y="39" width="32" height="9" rx="4"/><rect x="24" y="78" width="24" height="9" rx="4"/></g></svg></div>
+    <div class="print photo wide"><svg viewBox="0 0 155 116" width="155"><rect width="155" height="116" fill="#ffd9a8"/><circle cx="112" cy="36" r="12" fill="#ff5421"/><path d="M0 70 38 42l34 26 26-16 57 28v36H0z" fill="#7a9eb1"/><path d="M0 92 46 66l44 26 30-14 35 16v22H0z" fill="#2c5266"/></svg></div>
+    <div class="print slip link"><b>openstreetmap.org</b><span>/directions</span><i>Open</i></div>
+    <div class="print slip">Gate code is 2290. Ring twice, the bell is shy.</div>
+  </div>
+</div>
+
+<div class="road">
+  <div class="inner">
+    <div class="command">
+      <code id="command">npx jazxy2live/shoooot</code>
+      <button id="copy" type="button" aria-live="polite">Copy</button>
+    </div>
+    <p class="hint">Paste it into Terminal on your Mac, then scan the code with your phone. <button id="swap" type="button">Don't have Node?</button></p>
+    <ul class="facts">
+      <li>Straight over your own Wi-Fi, encrypted</li>
+      <li>No account</li>
+      <li>macOS 14 and Android 10, or later</li>
+      <li><a href="https://github.com/jazxy2live/shoooot">How it works</a></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const commands = { npx: "npx jazxy2live/shoooot", curl: "curl -fsSL https://jazxy2live.github.io/shoooot/get | sh" };
+  const [command, copy, swap] = ["command", "copy", "swap"].map((id) => document.getElementById(id));
+  let shown = "npx";
+  swap.addEventListener("click", () => {
+    shown = shown === "npx" ? "curl" : "npx";
+    command.textContent = commands[shown];
+    swap.textContent = shown === "npx" ? "Don't have Node?" : "Use npx instead";
+  });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(commands[shown]);
+      copy.textContent = "Copied";
+      setTimeout(() => (copy.textContent = "Copy"), 1600);
+    } catch {
+      getSelection().selectAllChildren(command);
+    }
+  });
+</script>
+</html>

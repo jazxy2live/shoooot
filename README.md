@@ -3,6 +3,8 @@
 Share something on your Android phone, and a little red car drives onto your Mac and prints it out.
 Drag it wherever you need it. It works the other way too.
 
+**[jazxy2live.github.io/shoooot](https://jazxy2live.github.io/shoooot/)**
+
 ![The car with a photo, a file, a link and a note printed behind it](docs/example.png)
 
 No accounts, no cables, no choosing devices, nothing to accept. Both just need to be on the same
@@ -12,7 +14,11 @@ Wi-Fi, or your Mac on your phone's hotspot.
 
 Paste this into Terminal on your Mac:
 
-    curl -fsSL https://raw.githubusercontent.com/jazxy2live/shoooot/main/install.sh | sh
+    npx jazxy2live/shoooot
+
+Don't have Node? Use this instead:
+
+    curl -fsSL https://jazxy2live.github.io/shoooot/get | sh
 
 Then:
 
@@ -87,6 +93,7 @@ You need the Xcode Command Line Tools, JDK 17 and the Android SDK.
 | `mac/` | The Mac app, in Swift |
 | `android/` | The phone app, in Kotlin |
 | `web/` | The page your phone sees when it scans the code |
+| `docs/` | The website, and the installer |
 | `relay/` | An optional relay for sending between networks. Not used by the released apps |
 | `protocol/` | Checks that all of them agree. [PROTOCOL.md](PROTOCOL.md) describes how they talk |
 
