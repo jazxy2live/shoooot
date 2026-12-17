@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shoooot: from your Android to your Mac</title>
-<meta name="description" content="Share something on your Android phone, and a little red car drives onto your Mac and prints it out.">
+<title>Shoooot: from your Android to your Mac or PC</title>
+<meta name="description" content="Share something on your Android phone, and a little red car drives onto your Mac or PC and prints it out.">
 <meta property="og:title" content="Shoooot">
-<meta property="og:description" content="Share something on your Android phone, and a little red car drives onto your Mac and prints it out.">
+<meta property="og:description" content="Share something on your Android phone, and a little red car drives onto your Mac or PC and prints it out.">
 <meta property="og:image" content="https://jazxy2live.github.io/shoooot/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -29,6 +29,7 @@
   header { padding-block: clamp(28px, 5.6svh, 100px) clamp(24px, 3.2svh, 50px); }
   h1 { font-size: clamp(40px, min(7.6vw, 13.6svh), 230px); line-height: .98; letter-spacing: -.04em; }
   h1 span { display: block; }
+  h1 b { font-weight: inherit; }
   .lead { margin-top: .8em; font-size: clamp(18px, min(1.6vw, 3.1svh), 44px); line-height: 1.4; color: var(--soft); text-wrap: pretty; }
 
   /* What you see on the Mac. --u is one point of it. */
@@ -47,7 +48,7 @@
   .road { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.6em 4em;
     padding-block: clamp(22px, 3.2svh, 60px) max(clamp(22px, 3.2svh, 60px), env(safe-area-inset-bottom));
     font-size: clamp(17px, min(1.15vw, 2.2svh), 32px); color: var(--on-road); }
-  .install { flex: 1 1 22em; max-width: 34em; min-width: 0; }
+  .install { flex: 1 1 22em; max-width: 43em; min-width: 0; }
   .command { display: flex; align-items: stretch; border-radius: .8em; background: #000; overflow: hidden; }
   .command code { flex: 1; min-width: 0; padding: 1em 1.1em; font: 500 1.1em/1.4 ui-monospace, Menlo, monospace; overflow-x: auto; white-space: nowrap; }
   .command button { flex: none; min-width: 5.6em; padding: 0 1.2em; border: 0; font: 650 1em system-ui, sans-serif; color: #fff; background: var(--signal); cursor: pointer; }
@@ -63,8 +64,8 @@
 
 <div class="sky">
   <header>
-    <h1><span>From your Android</span> <span>to your Mac, by car.</span></h1>
-    <p class="lead">Share something on your phone, and a little red car prints it on your Mac. It drives the other way too.</p>
+    <h1><span>From your Android</span> <span>to your <b class="kind">Mac</b>, by car.</span></h1>
+    <p class="lead">Share something on your phone, and a little red car prints it on your <span class="kind">Mac</span>. It drives the other way too.</p>
   </header>
   <div class="scene" id="scene">
     <button class="car" id="car" type="button" aria-label="Send the car round again">
@@ -85,12 +86,12 @@
       <code id="command">npx jazxy2live/shoooot</code>
       <button id="copy" type="button" aria-live="polite">Copy</button>
     </div>
-    <p class="hint">Paste it into Terminal, then scan the code with your phone.<br><button id="swap" type="button">Don't have Node?</button></p>
+    <p class="hint">Paste it into <span id="where">Terminal</span>, then scan the code with your phone.<br><button id="node" type="button">Don't have Node?</button><span id="between"> &nbsp;·&nbsp; </span><button id="other" type="button">On Windows?</button></p>
   </div>
   <ul class="facts">
     <li>Stays on your own Wi-Fi</li>
     <li>Encrypted, no account</li>
-    <li>macOS 14+ and Android 10+</li>
+    <li><span id="needs">macOS 14+</span> and Android 10+</li>
     <li><a href="https://github.com/jazxy2live/shoooot">See how it works</a></li>
   </ul>
 </div>
@@ -121,17 +122,33 @@
     isOut = false;
   });
 
-  const commands = { npx: "npx jazxy2live/shoooot", curl: "curl -fsSL https://jazxy2live.github.io/shoooot/get | sh" };
-  const [command, copy, swap] = ["command", "copy", "swap"].map((id) => document.getElementById(id));
-  let shown = "npx";
-  swap.addEventListener("click", () => {
-    shown = shown === "npx" ? "curl" : "npx";
-    command.textContent = commands[shown];
-    swap.textContent = shown === "npx" ? "Don't have Node?" : "Use npx instead";
-  });
+  const $ = (id) => document.getElementById(id);
+  const [command, copy] = [$("command"), $("copy")];
+  const systems = {
+    mac: { kind: "Mac", where: "Terminal", needs: "macOS 14+", other: "On Windows?", short: "npx jazxy2live/shoooot", plain: "curl -fsSL https://jazxy2live.github.io/shoooot/get | sh" },
+    windows: { kind: "PC", where: "PowerShell", needs: "Windows 10+", other: "On a Mac?", plain: "irm https://jazxy2live.github.io/shoooot/win | iex" },
+  };
+  let system = /Windows/.test(navigator.userAgent) ? "windows" : "mac";
+  let hasNode = true;
+
+  function draw() {
+    const { kind, where, needs, other, short, plain } = systems[system];
+    command.textContent = (hasNode && short) || plain;
+    for (const place of document.querySelectorAll(".kind")) place.textContent = kind;
+    $("where").textContent = where;
+    $("needs").textContent = needs;
+    $("other").textContent = other;
+    $("node").textContent = hasNode ? "Don't have Node?" : "Use npx instead";
+    // The command for Windows never needs it.
+    $("node").hidden = $("between").hidden = !short;
+  }
+  $("other").addEventListener("click", () => { system = system === "mac" ? "windows" : "mac"; draw(); });
+  $("node").addEventListener("click", () => { hasNode = !hasNode; draw(); });
+  draw();
+
   copy.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(commands[shown]);
+      await navigator.clipboard.writeText(command.textContent);
       copy.textContent = "Copied";
       setTimeout(() => (copy.textContent = "Copy"), 1600);
     } catch {

@@ -6,7 +6,35 @@ on:
 permissions:
   contents: read
 jobs:
+  # Run by hand after a release: installs it the way people do.
+  install:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: With Windows PowerShell
+        shell: powershell
+        run: |
+          irm https://jazxy2live.github.io/shoooot/win | iex
+          Start-Sleep 5
+          if (-not (Get-Process Shoooot -ErrorAction SilentlyContinue)) { throw 'not running' }
+          (Get-Process Shoooot).Path
+          (Invoke-WebRequest http://127.0.0.1:47240/shoooot.apk -UseBasicParsing).RawContentLength
+      - name: Again, as an update, with PowerShell 7
+        shell: pwsh
+        run: |
+          irm https://jazxy2live.github.io/shoooot/win | iex
+          Start-Sleep 5
+          if (@(Get-Process Shoooot).Count -ne 1) { throw 'not running once' }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\Shoooot.lnk")) { throw 'no shortcut' }
+      - name: And with npx
+        shell: powershell
+        run: |
+          npx --yes jazxy2live/shoooot
+          Start-Sleep 5
+          if (@(Get-Process Shoooot).Count -ne 1) { throw 'not running once' }
   build:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 20
     steps:

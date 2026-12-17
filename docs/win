@@ -1,0 +1,44 @@
+# Installs Shoooot on a Windows PC, or updates it. The phone app comes with it.
+# https://github.com/jazxy2live/shoooot
+& {
+  $ErrorActionPreference = 'Stop'
+  $ProgressPreference = 'SilentlyContinue'
+  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  $tick = [char]0x221A
+
+  # Comes with Windows 10 and 11, except very old versions of 10.
+  $net = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction SilentlyContinue).Release
+  if (-not $net -or $net -lt 528040) { throw 'Shoooot needs an up to date Windows 10 or 11. Run Windows Update, then try again.' }
+
+  $work = Join-Path ([IO.Path]::GetTempPath()) ('shoooot-' + [Guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory $work | Out-Null
+  try {
+    Write-Host ''
+    Write-Host '  -==*' -ForegroundColor Red -NoNewline; Write-Host '  Shoooot'
+    Write-Host ''
+    Write-Host '  Downloading   ' -NoNewline
+    Invoke-WebRequest 'https://github.com/jazxy2live/shoooot/releases/latest/download/Shoooot-Windows.zip' -OutFile "$work\Shoooot.zip" -UseBasicParsing
+    Expand-Archive "$work\Shoooot.zip" $work
+    if (-not (Test-Path "$work\Shoooot\Shoooot.exe")) { throw 'The download is damaged. Please try again.' }
+    Write-Host $tick -ForegroundColor Red
+
+    Write-Host '  Installing    ' -NoNewline
+    $home_ = Join-Path $env:LOCALAPPDATA 'Programs\Shoooot'
+    Get-Process Shoooot -ErrorAction SilentlyContinue | ForEach-Object { $_ | Stop-Process -Force; $_.WaitForExit(5000) | Out-Null }
+    if (Test-Path $home_) { Remove-Item $home_ -Recurse -Force }
+    New-Item -ItemType Directory (Split-Path $home_) -Force | Out-Null
+    Move-Item "$work\Shoooot" $home_
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Shoooot.lnk'))
+    $link.TargetPath = "$home_\Shoooot.exe"
+    $link.Save()
+    Start-Process "$home_\Shoooot.exe"
+    Write-Host $tick -ForegroundColor Red
+
+    Write-Host ''
+    Write-Host '  Now scan the code on your screen with your phone.'
+    Write-Host '  If Windows asks about the firewall, choose Allow.' -ForegroundColor DarkGray
+    Write-Host ''
+  } finally {
+    Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
