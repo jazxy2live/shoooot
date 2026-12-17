@@ -90,13 +90,15 @@ sealed class Engine
 
     private void FindHosts()
     {
-        // Virtual adapters have addresses no phone can reach, and real networks have a way out.
-        var addresses = NetworkInterface.GetAllNetworkInterfaces()
+        var networks = NetworkInterface.GetAllNetworkInterfaces()
             .Where(n => n.OperationalStatus == OperationalStatus.Up
                 && n.NetworkInterfaceType is not (NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel or NetworkInterfaceType.Ppp)
-                && !Regex.IsMatch(n.Description + n.Name, "virtual|vmware|hyper-v|vethernet|wsl|tap-|wireguard|tailscale", RegexOptions.IgnoreCase))
-            .OrderByDescending(n => n.GetIPProperties().GatewayAddresses.Count > 0)
-            .ThenByDescending(n => n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
+                && !Regex.IsMatch(n.Description + n.Name, @"tap-|wireguard|tailscale|\bvpn\b", RegexOptions.IgnoreCase)).ToList();
+        // A network with a router is one a phone can be on. Those between this PC and its own virtual
+        // machines have none. A phone's hotspot counts as a router too.
+        var real = networks.Where(n => n.GetIPProperties().GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any))).ToList();
+        var addresses = (real.Count > 0 ? real : networks)
+            .OrderByDescending(n => n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
             .SelectMany(n => n.GetIPProperties().UnicastAddresses)
             .Select(a => a.Address)
             .Where(a => a.AddressFamily == AddressFamily.InterNetwork && !a.ToString().StartsWith("169.254."))

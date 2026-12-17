@@ -107,6 +107,7 @@ sealed class Road : Window
         Place(convoy, bubble, 0, 0);
         Content = convoy;
 
+        SetWaiting(false);
         car.ToolTip = "Drag me to take everything";
         car.Background = Brushes.Transparent;
         DragFrom(car);
@@ -535,14 +536,20 @@ sealed class Road : Window
     private void DragFrom(UIElement element)
     {
         Point? start = null;
-        element.PreviewMouseLeftButtonDown += (_, e) => start = e.GetPosition(this);
-        element.PreviewMouseLeftButtonUp += (_, _) => start = null;
+        element.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            start = e.GetPosition(this);
+            // A quick drag leaves before the first move is reported, unless the mouse is held on to.
+            element.CaptureMouse();
+        };
+        element.PreviewMouseLeftButtonUp += (_, _) => { start = null; element.ReleaseMouseCapture(); };
         element.MouseMove += (_, e) =>
         {
             if (start is not { } from || e.LeftButton != MouseButtonState.Pressed) return;
             var moved = e.GetPosition(this) - from;
             if (Math.Abs(moved.X) < 5 && Math.Abs(moved.Y) < 5) return;
             start = null;
+            element.ReleaseMouseCapture();
             var picked = Picked();
             DragOut(picked.Count > 0 ? picked : cards);
         };

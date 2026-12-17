@@ -100,17 +100,20 @@ sealed class PrintCard : Grid
 
         MouseEnter += (_, _) => hover.Visibility = Visibility.Visible;
         MouseLeave += (_, _) => { if (meta.kind != "link") hover.Visibility = Visibility.Hidden; };
-        MouseLeftButtonDown += (_, e) => pressed = e.GetPosition(this);
+        // A quick drag leaves before the first move is reported, unless the mouse is held on to.
+        MouseLeftButtonDown += (_, e) => { pressed = e.GetPosition(this); CaptureMouse(); };
         MouseMove += (_, e) =>
         {
             if (pressed is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
             var moved = e.GetPosition(this) - start;
             if (Math.Abs(moved.X) < 5 && Math.Abs(moved.Y) < 5) return;
             pressed = null;
+            ReleaseMouseCapture();
             DragAsked?.Invoke();
         };
         MouseLeftButtonUp += (_, _) =>
         {
+            ReleaseMouseCapture();
             if (pressed == null) return;
             pressed = null;
             // Links are for opening and words for copying. Pictures and files are for dragging, so a click picks them.

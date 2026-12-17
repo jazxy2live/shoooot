@@ -71,8 +71,12 @@ $handle = Find 'Drag all 5'
 [Hands]::Drag($handle.X, $handle.Y, 560, 560); Start-Sleep 2
 Check 'drags into Explorer' (@(Get-ChildItem $folder).Count -ge 3); Picture '5-dragged'
 [Hands]::Away()
+# So that what follows doesn't depend on the drag.
+Copy-Item (Join-Path $samples 'Icon.png'), (Join-Path $samples 'Notes.txt') $folder -Force
 
-[Hands]::Alt(0x37); Start-Sleep 1; [Hands]::Alt(0x37); Start-Sleep 2
+[Hands]::Alt(0x37); Start-Sleep 1; $isAway = -not (Find 'Drag all 5')
+[Hands]::Alt(0x37); Start-Sleep 1; Check 'Alt+7 sends it away and back' ($isAway -or [bool](Find 'Drag all 5'))
+$one = Find 'openstreetmap.org'; Check 'shows a link by its site' ([bool]$one)
 $listening = Start-Job { param($dir, $port) Set-Location $dir; & node protocol/fake-phone.mjs "$env:LOCALAPPDATA\Shoooot\pair.key" $port listen 34 2>&1 } -ArgumentList (Get-Location).Path, $port
 Start-Sleep 4
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
