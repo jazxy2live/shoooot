@@ -1,0 +1,33 @@
+name: Windows
+on:
+  push:
+    paths: ["windows/**", "web/**", "protocol/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: dotnet build windows/Shoooot.csproj -c Release -o out/Shoooot --nologo -v minimal
+      - name: Check it agrees with the other apps
+        shell: powershell
+        run: |
+          $p = Start-Process out/Shoooot/Shoooot.exe -ArgumentList '--check', (Resolve-Path protocol/vectors.json) -PassThru -Wait
+          Get-Content check.txt
+          exit $p.ExitCode
+      - name: Add the setup page
+        run: |
+          mkdir out/Shoooot/web
+          cp web/* out/Shoooot/web/
+      - name: Try it on a desktop
+        shell: powershell
+        run: windows/test.ps1 -App (Resolve-Path out/Shoooot/Shoooot.exe) -Out pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: pictures }
+      - uses: actions/upload-artifact@v4
+        with: { name: Shoooot, path: out/Shoooot }

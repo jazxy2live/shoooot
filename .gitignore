@@ -20,3 +20,6 @@ relay/worker-configuration.d.ts
 *.pem
 signing.properties
 .env*
+windows/bin/
+windows/obj/
+out/
