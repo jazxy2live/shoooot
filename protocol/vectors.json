@@ -1,0 +1,28 @@
+{
+  "pairKey": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "hosts": [
+    "192.168.1.20",
+    "Sams-MacBook.local"
+  ],
+  "port": 47240,
+  "macName": "Sam's MacBook & Co",
+  "pairLink": "http://192.168.1.20:47240/#v=1&k=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=192.168.1.20%2CSams-MacBook.local&p=47240&n=Sam%27s%20MacBook%20%26%20Co",
+  "awayLink": "https://relay.example.com/#v=1&k=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=192.168.1.20%2CSams-MacBook.local&p=47240&n=Sam%27s%20MacBook%20%26%20Co&r=https%3A%2F%2Frelay.example.com",
+  "channel": "b6c1741317a88f181611c3725352dffb",
+  "token": "G2F27XgeUsiREZ-E_ShyuEh5nSzHyNwBo55kmsPA5qc",
+  "sealKey": "c8a30767512f36db817a384343d600f4a1cf1bcdbc01683fade82cd7866fbadb",
+  "boxes": [
+    {
+      "purpose": "meta",
+      "context": "00112233445566778899aabbccddeeff",
+      "plaintext": "{\"kind\":\"text\",\"name\":\"\",\"mime\":\"text/plain\",\"size\":11,\"text\":\"héllo 👋\",\"from\":\"Pixel 9\",\"sentAt\":1760000000000}",
+      "sealed": "BwcHBwcHBwcHBwcHy3vSmwzD+5jbYhG3jESIhFfd2Nl4J9xaK8q/Ssks8f//G2E8QGVcvBF2lHh0RrIyEeDqQunKpIXQdj1Nm43ptsQH3LHqJiZ/+33yfvdUm2Esq5AY0FbNJbgsIhrg6qVoMGEB0qExd7f0RzZP8QFWXNh/AWR4nBTsfsG64y+1i3wLNNnD"
+    },
+    {
+      "purpose": "device",
+      "context": "b6c1741317a88f181611c3725352dffb",
+      "plaintext": "{\"name\":\"Pixel 9\"}",
+      "sealed": "CQkJCQkJCQkJCQkJ+9jNS68UShBuqS74htmWw4qGmsmlUeeKt5b9vmpGmM2Csg=="
+    }
+  ]
+}

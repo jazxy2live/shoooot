@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="signal">#FF5421</color>
+    <color name="ground">#FFFFFF</color>
+    <color name="ink">#1B1B1D</color>
+    <color name="ink_soft">#6A6A70</color>
+    <color name="button">#1B1B1D</color>
+    <color name="on_button">#FFFFFF</color>
+    <color name="signal_text">#C93A0C</color>
+</resources>

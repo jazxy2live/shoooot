@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shoooot</string>
+    <string name="shoot_it">Shoot it</string>
+    <string name="scan">Scan code</string>
+    <string name="scan_again">Pair a different Mac</string>
+    <string name="scan_prompt">Point at the code on your Mac</string>
+    <string name="title_unpaired">Pair with your Mac</string>
+    <string name="body_unpaired">Open Shoooot on your Mac, then scan the code it shows.</string>
+    <string name="title_pairing">Looking for your Mac…</string>
+    <string name="title_paired">Paired with %s</string>
+    <string name="body_paired">Share anything and tap Shoot it. To get things from your Mac, just open this app.</string>
+    <string name="title_unreachable">Can\'t reach %s</string>
+    <string name="body_unreachable">Check that Shoooot is open on your Mac, and that both are on the same Wi-Fi or your Mac is on this phone\'s hotspot. Then try again.</string>
+    <string name="body_paired_away">Share anything and tap Shoot it, on Wi-Fi or mobile data. To get things from your Mac, just open this app.</string>
+    <string name="body_unreachable_away">Check that this phone is online, then try again.</string>
+    <string name="try_again">Try again</string>
+    <string name="not_a_code">That isn\'t a Shoooot code.</string>
+    <string name="confirm_title">Pair with %s?</string>
+    <string name="confirm_body">Everything you shoot from this phone will go to that Mac. Only continue if it\'s yours.</string>
+    <string name="confirm_yes">Pair</string>
+    <string name="cancel">Cancel</string>
+    <string name="pair_first">Pair with your Mac first</string>
+    <string name="nothing_to_send">There\'s nothing here to shoot</string>
+    <string name="too_big">Too big. The limit is 10 MB.</string>
+    <string name="shoot_copied">Shoot copied</string>
+    <string name="shoot_what_i_copied">Shoot what I copied</string>
+    <string name="copy_first">Copy something first</string>
+    <string name="add_tile">Add Shoot copied to your pull-down panel</string>
+    <string name="always_on">Always on</string>
+    <string name="always_on_body">Screenshots go to your Mac by themselves, and things from your Mac arrive even when this is closed.</string>
+    <string name="status_looking">Looking for your Mac…</string>
+    <string name="status_not_found">Can\'t find your Mac. Are both on the same Wi-Fi?</string>
+    <string name="status_connected">Connected. Send something from your Mac and it lands here.</string>
+    <string name="status_always">You can close this. It keeps going.</string>
+    <plurals name="status_arrived">
+        <item quantity="one">%d thing arrived from your Mac</item>
+        <item quantity="other">%d things arrived from your Mac</item>
+    </plurals>
+    <string name="tile_always_on">Shoooot always on</string>
+    <string name="keep_running">Keep it running in the background</string>
+    <string name="allow_autostart">Let it start by itself</string>
+    <string name="needs_photos">To see new screenshots, Shoooot needs access to all photos. Choose Allow all in Settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="turn_off">Turn off</string>
+    <string name="channel_link">Connection to your Mac</string>
+    <string name="channel_arrivals">Things from your Mac</string>
+    <string name="notice_connected">Connected to %s</string>
+    <string name="notice_waiting">Waiting for %s</string>
+    <string name="notice_screenshots_too">Screenshots go there instantly</string>
+    <string name="arrived_text">Copied from your Mac</string>
+    <string name="arrived_link">Link from your Mac</string>
+    <string name="arrived_image">Saved to your gallery</string>
+    <string name="arrived_file">Saved to Downloads</string>
+    <plurals name="sending">
+        <item quantity="one">Shooting to %2$s</item>
+        <item quantity="other">Shooting %1$d to %2$s</item>
+    </plurals>
+    <plurals name="sending_some_too_big">
+        <item quantity="one">Shooting %1$d. The rest are over 10 MB.</item>
+        <item quantity="other">Shooting %1$d. The rest are over 10 MB.</item>
+    </plurals>
+    <plurals name="waiting">
+        <item quantity="one">%d item is waiting for your Mac</item>
+        <item quantity="other">%d items are waiting for your Mac</item>
+    </plurals>
+</resources>

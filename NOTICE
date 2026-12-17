@@ -1,0 +1,9 @@
+The Shoooot phone app includes these libraries, all under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0):
+
+- ZXing, https://github.com/zxing/zxing
+- ZXing Android Embedded, https://github.com/journeyapps/zxing-android-embedded
+- AndroidX, https://github.com/androidx/androidx
+- Kotlin and kotlinx.coroutines, https://github.com/JetBrains/kotlin
+
+The Mac app includes none.

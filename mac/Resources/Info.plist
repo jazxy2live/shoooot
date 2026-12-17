@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.shoooot.mac</string>
+	<key>CFBundleName</key>
+	<string>Shoooot</string>
+	<key>CFBundleExecutable</key>
+	<string>Shoooot</string>
+	<key>CFBundleIconFile</key>
+	<string>Shoooot</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>So that pressing the shortcut can send the files you have picked in Finder.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Shoooot receives things straight from your phone when both are on the same Wi-Fi.</string>
+	<key>ShooootRelay</key>
+	<string></string>
+</dict>
+</plist>

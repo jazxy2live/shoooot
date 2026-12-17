@@ -1,0 +1,19 @@
+{
+  "name": "shoooot-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "./scripts/prepare.sh && wrangler dev --ip 0.0.0.0 --port 8787",
+    "test": "./scripts/prepare.sh && vitest run",
+    "typecheck": "WRANGLER_HIDE_BANNER=true wrangler types >/dev/null && tsc --noEmit",
+    "deploy": "./deploy.sh"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.12.1",
+    "node": "^24.24.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.175.0"
+  }
+}

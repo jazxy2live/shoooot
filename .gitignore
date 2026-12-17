@@ -1,0 +1,22 @@
+node_modules/
+.wrangler/
+.dev.vars
+dist/
+mac/.build/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+.DS_Store
+.relay-url
+relay/public/
+relay/worker-configuration.d.ts
+
+# Signing keys never belong here
+*.p12
+*.jks
+*.pem
+signing.properties
+.env*
