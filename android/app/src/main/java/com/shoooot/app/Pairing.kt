@@ -28,7 +28,15 @@ class Pairing(
                 return true
             }
         } catch (e: IOException) {
-            // Something else lives at that address here. Try the relay.
+            // Something else lives at that address here.
+        }
+        try {
+            FarLink.open(context, this, 15_000)?.use { far ->
+                far.sayHello(name)
+                return true
+            }
+        } catch (e: IOException) {
+            // Try the relay, if there is one.
         }
         return try {
             relay?.let { RelayLink(it, key).sayHello(name) } != null
@@ -39,7 +47,7 @@ class Pairing(
 
     companion object {
         /** The address in the QR code, or the link its page opens. */
-        private val LINK = Regex("""(?:shoooot://pair/?\?|https?://[^/?#]+/#)(.+)""")
+        private val LINK = Regex("""(?:shoooot://pair/?\?|https?://[^?#]+#)(.+)""")
 
         /** Null if the text isn't a pairing link. */
         fun parse(link: String): Pairing? = runCatching {

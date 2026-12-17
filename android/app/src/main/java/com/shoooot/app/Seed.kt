@@ -6,7 +6,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * The pairing details that web/personalize.js tucked into this copy of the app while it was being
+ * The pairing details that docs/app/personalize.js tucked into this copy of the app while it was being
  * downloaded, so that installing it is all it takes.
  */
 object Seed {

@@ -1,13 +1,21 @@
-.PHONY: all phone mac run online test clean
+.PHONY: all far phone mac site run online test clean
 
 # The Mac app carries the phone app, so that comes first.
-all: phone mac
+all: far phone mac
+
+# The bridge to other networks, for both. Needs Rust and the Android NDK.
+far:
+	./far/build.sh phone mac
 
 phone:
 	cd android && ./gradlew -q assembleRelease
 
 mac:
 	./mac/scripts/build-app.sh
+
+# Puts the phone app on the website, where the code on a computer's screen leads.
+site: phone
+	cp android/app/build/outputs/apk/release/app-release.apk docs/app/shoooot.apk
 
 run: all
 	open dist/Shoooot.app
@@ -27,4 +35,4 @@ test:
 	node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON protocol/*.test.mjs
 
 clean:
-	rm -rf dist mac/.build android/app/build
+	rm -rf dist far/target mac/.build mac/Far android/app/build android/app/src/main/jniLibs

@@ -19,8 +19,8 @@ android {
         applicationId = "com.shoooot.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.1.0"
+        versionCode = 13
+        versionName = "1.3.0"
     }
 
     signingConfigs {
@@ -41,11 +41,14 @@ android {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
+    // Compressed inside the app, which keeps the download small.
+    packaging.jniLibs.useLegacyPackaging = true
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     testOptions.unitTests.isIncludeAndroidResources = true
+    testOptions.unitTests.all { it.jvmArgs("-Djava.library.path=$rootDir/../far/target/test/release") }
     sourceSets["test"].resources.srcDir("../../protocol")
 }
 

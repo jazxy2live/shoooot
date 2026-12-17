@@ -20,6 +20,8 @@ sealed class Engine
     private const int UsualPort = 47240;
     private const int MaxBlob = 10 * 1024 * 1024 + 28;
     private const int MaxFrame = 2 * 1024 * 1024;
+    /// <summary>How many seconds one item may take. From afar and through a relay, a big one needs minutes.</summary>
+    public const int Patience = 600;
 
     public event Action? Incoming;
     public event Action<Item>? Arrived;
@@ -29,6 +31,8 @@ sealed class Engine
 
     public int Port { get; private set; }
     public IReadOnlyList<string> Hosts { get; private set; } = Array.Empty<string>();
+    /// <summary>Whether phones on other networks can get here too.</summary>
+    public bool IsReachableFromAfar { get; private set; }
     /// <summary>The phone that is listening right now, if one is.</summary>
     public string? Phone { get; private set; }
 
@@ -38,6 +42,7 @@ sealed class Engine
     private readonly Dispatcher ui;
     private readonly DispatcherTimer tidy;
     private TcpListener? listener;
+    private FarDoor? far;
     private PhoneLine? line;
     private TaskCompletionSource<bool> errand = new();
     private bool isStopped;
@@ -58,6 +63,22 @@ sealed class Engine
         FindHosts();
         NetworkChange.NetworkAddressChanged += NetworkChanged;
         Task.Run(AcceptAll);
+        Task.Run(OpenFarDoor);
+    }
+
+    /// <summary>Lets phones in from other networks too. They arrive at the same port as the ones on this one.</summary>
+    private async Task OpenFarDoor()
+    {
+        far = FarDoor.Open(key, Port);
+        if (far == null) return;
+        while (!isStopped)
+        {
+            var isReachable = far.IsReachable();
+            if (isReachable != IsReachableFromAfar && !isStopped)
+                await ui.InvokeAsync(() => { IsReachableFromAfar = isReachable; Changed?.Invoke(); });
+            await Task.Delay(isReachable ? 30_000 : 3_000);
+        }
+        far.Close();
     }
 
     public void Stop()
@@ -67,6 +88,7 @@ sealed class Engine
         NetworkChange.NetworkAddressChanged -= NetworkChanged;
         listener?.Stop();
         line?.HangUp();
+        if (far is { } door) Task.Run(door.Close);
     }
 
     /// <summary>Sends something to the phone now, or as soon as it's around.</summary>
@@ -183,7 +205,7 @@ sealed class Engine
         await Reply(stream, answer, id);
         if (answer != "go") return;
 
-        var box = await Within(60, client, Wire.Read(stream, size));
+        var box = await Within(Patience, client, Wire.Read(stream, size));
         byte[] file;
         try { file = key.Open(box, "blob", id); }
         catch (CryptographicException) { await Reply(stream, "no", id); return; }
@@ -329,7 +351,7 @@ sealed class PhoneLine
         var blob = file == null ? Array.Empty<byte>() : key.Seal(file, "blob", id);
         await Push(new { id, meta, size = blob.Length });
         if (blob.Length > 0) await Wire.Write(client.GetStream(), blob);
-        return await Answer(id, 60);
+        return await Answer(id, Engine.Patience);
     }
 
     public async Task Ping()

@@ -9,11 +9,9 @@
     <string name="body_unpaired">Open Shoooot on your computer, then scan the code it shows.</string>
     <string name="title_pairing">Looking for your computer…</string>
     <string name="title_paired">Paired with %s</string>
-    <string name="body_paired">Share anything and tap Shoot it. To get things from your computer, just open this app.</string>
     <string name="title_unreachable">Can\'t reach %s</string>
-    <string name="body_unreachable">Check that Shoooot is open on your computer, and that both are on the same Wi-Fi or your computer is on this phone\'s hotspot. Then try again.</string>
-    <string name="body_paired_away">Share anything and tap Shoot it, on Wi-Fi or mobile data. To get things from your computer, just open this app.</string>
-    <string name="body_unreachable_away">Check that this phone is online, then try again.</string>
+    <string name="body_unreachable">Check that Shoooot is open on your computer, and that both are online. Then try again.</string>
+    <string name="body_paired">Share anything and tap Shoot it, on Wi-Fi or mobile data. To get things from your computer, just open this app.</string>
     <string name="try_again">Try again</string>
     <string name="not_a_code">That isn\'t a Shoooot code.</string>
     <string name="confirm_title">Pair with %s?</string>
@@ -30,7 +28,7 @@
     <string name="always_on">Always on</string>
     <string name="always_on_body">Screenshots go to your computer by themselves, and things from your computer arrive even when this is closed.</string>
     <string name="status_looking">Looking for your computer…</string>
-    <string name="status_not_found">Can\'t find your computer. Are both on the same Wi-Fi?</string>
+    <string name="status_not_found">Can\'t find your computer. Is it awake and online?</string>
     <string name="status_connected">Connected. Send something from your computer and it lands here.</string>
     <string name="status_always">You can close this. It keeps going.</string>
     <plurals name="status_arrived">

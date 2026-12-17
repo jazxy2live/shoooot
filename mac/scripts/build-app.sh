@@ -11,6 +11,7 @@ trap 'rm -rf "${work:?}"' EXIT
 app="$work/Shoooot.app"
 
 # One app for Apple silicon and Intel. Paths on this computer are left out of it.
+[ -f Far/libshoooot_far.a ] || { echo "Build the bridge first: run 'make far' in $root."; exit 1; }
 binaries=
 for cpu in arm64 x86_64; do
   swift build -c release --product Shoooot --triple "$cpu-apple-macosx14.0" --scratch-path ".build/$cpu" \
@@ -27,8 +28,9 @@ cp Resources/Shoooot.icns "$app/Contents/Resources/"
 # What phones see when they scan the code: the setup page and the phone app.
 apk="$root/android/app/build/outputs/apk/release/app-release.apk"
 [ -f "$apk" ] || { echo "Build the phone app first: run 'make' in $root."; exit 1; }
+cp "$root/NOTICE" "$root/far/THIRD-PARTY.txt" "$app/Contents/Resources/"
 mkdir "$app/Contents/Resources/web"
-cp "$root"/web/* "$app/Contents/Resources/web/"
+cp "$root"/docs/app/* "$app/Contents/Resources/web/"
 cp "$apk" "$app/Contents/Resources/web/shoooot.apk"
 # Where to meet when the two aren't on the same Wi-Fi, if relay/deploy.sh has set that up.
 relay=$(cat "$root/.relay-url" 2>/dev/null || true)

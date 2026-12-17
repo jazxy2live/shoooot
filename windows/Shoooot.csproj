@@ -11,7 +11,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Shoooot.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.3.0</Version>
+    <!-- The bridge to other networks is 64 bit. On 32 bit Windows the app does without. -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
     <Product>Shoooot</Product>
     <AssemblyTitle>Shoooot</AssemblyTitle>
     <DebugType>none</DebugType>

@@ -1,7 +1,7 @@
 name: Windows
 on:
   push:
-    paths: ["windows/**", "web/**", "protocol/**", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "far/**", "docs/app/**", "protocol/**", ".github/workflows/windows.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,9 +36,17 @@ jobs:
   build:
     if: github.event_name != 'workflow_dispatch'
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      # For reaching phones on other networks. Whatever it needs goes inside, so there's nothing to install.
+      - name: Build the bridge
+        shell: pwsh
+        working-directory: far
+        run: |
+          $env:RUSTFLAGS = "-C target-feature=+crt-static --remap-path-prefix=$PWD=far --remap-path-prefix=$env:USERPROFILE=home"
+          cargo rustc --locked --release --lib --crate-type cdylib
+          cargo build --locked --release --example call
       - name: Build
         run: dotnet build windows/Shoooot.csproj -c Release -o out/Shoooot --nologo -v minimal
       - name: Check it agrees with the other apps
@@ -47,10 +55,13 @@ jobs:
           $p = Start-Process out/Shoooot/Shoooot.exe -ArgumentList '--check', (Resolve-Path protocol/vectors.json) -PassThru -Wait
           Get-Content check.txt
           exit $p.ExitCode
-      - name: Add the setup page
+      - name: Add the bridge and the setup page
         run: |
+          cp far/target/release/shoooot_far.dll out/Shoooot/
+          cp NOTICE out/Shoooot/NOTICE.txt
+          cp far/THIRD-PARTY.txt out/Shoooot/
           mkdir out/Shoooot/web
-          cp web/* out/Shoooot/web/
+          cp docs/app/* out/Shoooot/web/
       - name: Try it on a desktop
         shell: powershell
         run: windows/test.ps1 -App (Resolve-Path out/Shoooot/Shoooot.exe) -Out pictures

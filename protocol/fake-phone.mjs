@@ -2,13 +2,32 @@
 //   node fake-phone.mjs <pair.key> <port> hello "Pixel 9"
 //   node fake-phone.mjs <pair.key> <port> send photo.png "text:Some words" "link:https://example.com"
 //   node fake-phone.mjs <pair.key> <port> listen <seconds>
+// Give far:<path to the `call` example in far/> as the port to come in from another network instead.
+import { spawn } from "node:child_process";
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { connect } from "node:net";
 import { basename } from "node:path";
 
 const [keyFile, port, command, ...rest] = process.argv.slice(2);
-const sealKey = Buffer.from(hkdfSync("sha256", readFileSync(keyFile), Buffer.alloc(0), "shoooot/v1/seal", 32));
+const derive = (info) => Buffer.from(hkdfSync("sha256", readFileSync(keyFile), Buffer.alloc(0), `shoooot/v1/${info}`, 32));
+const sealKey = derive("seal");
+
+const isFar = port.startsWith("far:");
+const way = isFar ? await callFromAfar(port.slice(4)) : Number(port);
+
+async function callFromAfar(program) {
+  const bridge = spawn(program, { stdio: ["pipe", "pipe", "inherit"] });
+  bridge.unref();
+  for (const pipe of [bridge.stdin, bridge.stdout]) pipe.unref();
+  bridge.stdin.write(derive("far"));
+  const [line] = await Promise.race([
+    new Promise((resolve) => bridge.stdout.once("data", (text) => resolve([String(text)]))),
+    new Promise((_, reject) => bridge.once("exit", () => reject(new Error("Can't be reached from afar")))),
+  ]);
+  console.log(`connected ${line.trim().split(" ").slice(1).join(" ")}`);
+  return parseInt(line);
+}
 
 function seal(plain, purpose, context) {
   const nonce = randomBytes(12);
@@ -29,7 +48,7 @@ const frame = (box) => {
 };
 
 async function dial(offer) {
-  const socket = connect(Number(port), "127.0.0.1");
+  const socket = connect(way, "127.0.0.1");
   await new Promise((resolve, reject) => socket.once("connect", resolve).once("error", reject));
   const chunks = socket[Symbol.asyncIterator]();
   let buffer = Buffer.alloc(0);
@@ -43,6 +62,7 @@ async function dial(offer) {
     buffer = buffer.subarray(count);
     return bytes;
   };
+  if (isFar) socket.write(derive("far-pass"));
   socket.write(Buffer.concat([Buffer.from("SHT1"), frame(seal(JSON.stringify(offer), "offer", "direct"))]));
   const readFrame = async (purpose, context) => JSON.parse(open(await read((await read(4)).readUInt32BE(0)), purpose, context));
   return { socket, read, readFrame, status: async (context) => (await readFrame("reply", context)).status };

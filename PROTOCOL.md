@@ -3,15 +3,15 @@
 One Mac and one or more phones share a **pair key**: 32 random bytes the Mac generates and
 shows as a QR code. Everything else is derived from it, so there are no accounts.
 
-Items go straight to the Mac when both are on the same network. Otherwise they go through a relay
-(`relay/`), which only ever holds ciphertext.
+Items go straight to the Mac when both are on the same network. Otherwise the same conversation is
+carried by iroh, see "From another network". Windows PCs do everything a Mac does here.
 
 ## Pairing link
 
-    http://<host>:<port>/#v=1&k=<pair key, base64url>&h=<hosts, comma-separated>&p=<port>&n=<Mac name>
+    https://jazxy2live.github.io/shoooot/app/#v=1&k=<pair key, base64url>&h=<hosts, comma-separated>&p=<port>&n=<Mac name>
 
-When the Mac has a relay, the address is the relay's instead, and `&r=<relay origin>` is added.
-Whichever it is answers with a page that offers the app and a button to pair, so any camera
+A Mac that is offline shows its own address instead, `http://<host>:<port>/#…`. With a relay of your own
+(`relay/`) it's the relay's, and `&r=<relay origin>` is added. Whichever it is answers with a page that offers the app and a button to pair, so any camera
 will do. Browsers don't send what follows the `#`. The button, and the app, also understand the
 same values as `shoooot://pair?v=1&k=…`.
 
@@ -20,7 +20,7 @@ keeps working if the router hands out a new address.
 
 The page also writes those values into the app as it's downloaded, as an entry with id
 `0x73686f74` in the APK Signing Block, so the installed app pairs itself. That happens in the
-phone's browser (`web/personalize.js`), so the key still never crosses the network.
+phone's browser (`docs/app/personalize.js`), so the key still never crosses the network.
 
 ## Derived values
 
@@ -31,6 +31,8 @@ HKDF-SHA256, empty salt, 32-byte input key:
 | channel   | `shoooot/v1/channel` | 16     | yes, as lowercase hex |
 | token     | `shoooot/v1/token`   | 32     | yes, as base64url (stored only as a SHA-256 hash) |
 | seal key  | `shoooot/v1/seal`    | 32     | never                 |
+| far secret | `shoooot/v1/far`    | 32     | never                 |
+| far pass  | `shoooot/v1/far-pass` | 32    | never                 |
 
 ## Sealing
 
@@ -98,6 +100,17 @@ gets `{"status":"ok"}` back, sealed for the context `hello`.
 Only a holder of the pair key can produce a valid reply, so the phone never counts a
 delivery to the wrong machine. Anything unexpected means: not
 delivered, try again later.
+
+## From another network
+
+`far/` carries LAN transfer over [iroh](https://docs.iroh.computer) when there's no shared network. The
+far secret is the Mac's iroh secret key, so the phone can work out its public key and look it up. Only
+the public relay the Mac is on gets published under that key, never its address. The two connect
+directly if their networks allow it, and through that relay otherwise.
+
+The protocol name is `shoooot/1`. Each conversation is one bidirectional stream, and starts with the
+far pass. The Mac closes the connection if that's wrong. What follows is exactly what would go over
+TCP on a shared network, sealed in the same way, so iroh and its relays only see ciphertext.
 
 ## From the Mac to the phone
 

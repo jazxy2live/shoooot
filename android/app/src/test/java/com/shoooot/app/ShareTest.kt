@@ -158,7 +158,8 @@ class ShareTest {
         assertEquals(View.GONE, label.visibility)
         ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS)
         assertEquals(View.VISIBLE, label.visibility)
-        assertEquals("1 item is waiting for your computer", label.text.toString())
+        // The reason, if one is known yet, goes below.
+        assertEquals("1 item is waiting for your computer", label.text.lines().first())
         Outbox(app).entries().forEach { it.delete() }
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
         assertEquals(View.GONE, label.visibility)
@@ -181,7 +182,7 @@ class ShareTest {
         assertNull(Paths.findGuest(InetAddress.getByName("127.0.0.9") as Inet4Address, nobody, 300))
     }
 
-    /** Set SHOOOOT_SEEDED_APK to a package that web/personalize.js has been through. */
+    /** Set SHOOOOT_SEEDED_APK to a package that docs/app/personalize.js has been through. */
     @Test fun aPersonalizedCopyPairsItself() {
         val apk = System.getenv("SHOOOOT_SEEDED_APK")
         assumeNotNull(apk)

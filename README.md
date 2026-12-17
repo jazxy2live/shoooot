@@ -8,8 +8,8 @@ both ways.
 
 ![The car with a photo, a file, a link and a note printed behind it](docs/example.png)
 
-No accounts, no cables, no choosing devices, nothing to accept. Both just need to be on the same
-Wi-Fi, or your computer on your phone's hotspot.
+No accounts, no cables, no choosing devices, nothing to accept. It works on the same Wi-Fi, and when
+your phone is on mobile data and your computer is somewhere else. Both just need to be online.
 
 ## Install
 
@@ -32,7 +32,8 @@ Then:
 3. Tap **Install Shoooot**, and open the download. Android asks you to allow installs from your
    browser the first time.
 
-That's it. The phone app comes already paired. To update later, run the same command again.
+That's it. The phone app comes already paired. To update later, run the same command again, then scan
+the code again to update the phone app.
 
 You need macOS 14 or later, or Windows 10 or 11, and Android 10 or later.
 
@@ -56,20 +57,27 @@ themselves. Photos go to your gallery, files to Downloads, and text is copied, r
 **⌥7**, or **Alt+7**, brings back everything from the last 24 hours. After that it's deleted, unless you
 save it: point at a photo and press the arrow.
 
-Each item can be up to 10 MB.
+Each item can be up to 10 MB. Away from your Wi-Fi it uses your mobile data, and things from your
+computer arrive while your phone's screen is on.
 
 ## Privacy
 
-- Things go straight from one device to the other over your own network. They don't pass through
-  anyone's server.
-- They're encrypted with a key that only your phone and your computer have.
+- Everything is encrypted with a key that only your phone and your computer have.
+- On the same network, things go straight from one device to the other.
+- On different networks, the two find each other with [iroh](https://github.com/n0-computer/iroh), using
+  free public servers run by the people who make it. If the two can connect directly, things go straight
+  across. If not, they pass through one of those servers, still encrypted. Nothing is stored there, but
+  those servers can see both internet addresses, and when and how much is sent.
 - There's no account, no tracking and no ads.
-- The code on your computer's screen is that key. Set up on Wi-Fi you trust, and don't share the code.
+- The code on your computer's screen is that key, so don't share it. The page it opens is on our website,
+  but browsers never send the key to a website: it stays on your phone.
 
 ## If something doesn't work
 
-- **The phone can't find the computer:** check that both are on the same Wi-Fi. Some guest and office
-  networks keep devices apart. Your phone's hotspot gets around that.
+- **The phone can't find the computer:** check that Shoooot is open on the computer, and that it's awake
+  and online. The phone app shows the reason under what is waiting.
+- **It's slow away from your Wi-Fi:** some networks don't let the two connect directly, and the public
+  servers in between are slow with big files.
 - **Always on stops after a while:** some phones shut down background apps. In the phone app, tap
   **Keep it running in the background**, and **Let it start by itself** if it's there.
 - **Nothing happens on the shortcut:** another app may have it. Right-click the star in the menu bar,
@@ -94,7 +102,8 @@ On the phone, uninstall it like any app.
 
 ## Build it yourself
 
-You need the Xcode Command Line Tools, JDK 17 and the Android SDK.
+You need the Xcode Command Line Tools, JDK 17, the Android SDK with its NDK, and [Rust](https://rustup.rs) with
+the targets `aarch64-linux-android`, `aarch64-apple-darwin` and `x86_64-apple-darwin`.
 
     make run     # builds both apps and opens the Mac one
     make test    # needs Node as well
@@ -104,10 +113,10 @@ You need the Xcode Command Line Tools, JDK 17 and the Android SDK.
 | `mac/` | The Mac app, in Swift |
 | `windows/` | The Windows app, in C#. Build it with `dotnet build windows` |
 | `android/` | The phone app, in Kotlin |
-| `web/` | The page your phone sees when it scans the code |
-| `docs/` | The website, and the installer |
-| `relay/` | An optional relay for sending between networks. Not used by the released apps |
+| `far/` | The bridge between networks, in Rust, used by all three |
+| `docs/` | The website and the installers. `docs/app/` is what your phone sees when it scans the code |
+| `relay/` | An earlier way to send between networks, through a relay of your own. Not used by the released apps |
 | `protocol/` | Checks that all of them agree. [PROTOCOL.md](PROTOCOL.md) describes how they talk |
 
 Shoooot is a personal project. It isn't connected to any car maker, or to Google, Apple or Microsoft. It uses the
-open source libraries listed in [NOTICE](NOTICE).
+open source libraries listed in [NOTICE](NOTICE) and [far/THIRD-PARTY.txt](far/THIRD-PARTY.txt).

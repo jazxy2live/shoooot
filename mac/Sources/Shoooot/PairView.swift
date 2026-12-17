@@ -47,9 +47,9 @@ struct PairView: View {
                 Text("Use your phone's camera, then install the app from the page that opens. It comes already paired.")
                     .fixedSize(horizontal: false, vertical: true)
                 Text(
-                    AppModel.relay == nil
-                        ? "Put both on the same Wi-Fi, or this Mac on your phone's hotspot. Use a network you trust, because this code is the key to your Mac's printer."
-                        : "Works on any network. Keep the code to yourself: it's the key to your Mac's printer.")
+                    model.engine?.isReachableFromAfar == true || AppModel.relay != nil
+                        ? "Works on any network, mobile data too. Keep the code to yourself: it's the key to your Mac's printer."
+                        : "This Mac is offline, so put both on the same Wi-Fi, or this Mac on your phone's hotspot. Keep the code to yourself: it's the key to your Mac's printer.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)

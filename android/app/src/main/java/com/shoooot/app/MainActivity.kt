@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
             findViewById<TextView>(R.id.waiting).apply {
                 // Most things are gone in well under a second, which isn't worth a mention.
                 visibility = if (count > 0 && now - waitingSince >= 3000) View.VISIBLE else View.GONE
-                text = resources.getQuantityString(R.plurals.waiting, count, count)
+                text = listOfNotNull(resources.getQuantityString(R.plurals.waiting, count, count), Sender.problem).joinToString("\n")
             }
             if (count > 0) window.decorView.postDelayed(this, 1000)
         }
@@ -240,9 +240,9 @@ class MainActivity : ComponentActivity() {
             State.UNPAIRED -> getString(R.string.title_unpaired) to getString(R.string.body_unpaired)
             State.PAIRING -> getString(R.string.title_pairing) to ""
             State.PAIRED -> getString(R.string.title_paired, name) to
-                getString(if (pairing?.relay == null) R.string.body_paired else R.string.body_paired_away)
+                getString(R.string.body_paired)
             State.UNREACHABLE -> getString(R.string.title_unreachable, name) to
-                getString(if (pairing?.relay == null) R.string.body_unreachable else R.string.body_unreachable_away)
+                getString(R.string.body_unreachable)
         }
         findViewById<TextView>(R.id.title).text = title
         findViewById<TextView>(R.id.body).text = body

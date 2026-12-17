@@ -29,8 +29,11 @@ writeFileSync(
       macName: "Sam's MacBook & Co",
       pairLink: `http://192.168.1.20:47240/#v=1&k=${pairKey.toString("base64url")}&h=192.168.1.20%2CSams-MacBook.local&p=47240&n=Sam%27s%20MacBook%20%26%20Co`,
       awayLink: `https://relay.example.com/#v=1&k=${pairKey.toString("base64url")}&h=192.168.1.20%2CSams-MacBook.local&p=47240&n=Sam%27s%20MacBook%20%26%20Co&r=https%3A%2F%2Frelay.example.com`,
+      siteLink: `https://example.com/app/#v=1&k=${pairKey.toString("base64url")}&h=192.168.1.20%2CSams-MacBook.local&p=47240&n=Sam%27s%20MacBook%20%26%20Co`,
       channel,
       token: derive("shoooot/v1/token", 32).toString("base64url"),
+      farSecret: derive("shoooot/v1/far", 32).toString("base64url"),
+      farPass: derive("shoooot/v1/far-pass", 32).toString("base64url"),
       sealKey: sealKey.toString("hex"),
       boxes: [
         { purpose: "meta", context: id, plaintext: meta, sealed: seal("meta", id, meta, 7) },

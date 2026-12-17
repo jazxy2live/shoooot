@@ -41,6 +41,9 @@ class ProtocolTest {
         assertEquals("https://relay.example.com", Pairing.parse(vectors.getString("awayLink"))!!.relay)
         assertEquals(vectors.getString("channel"), key.channel)
         assertEquals(vectors.getString("token"), key.token)
+        val base64 = Base64.getUrlEncoder().withoutPadding()
+        assertEquals(vectors.getString("farSecret"), base64.encodeToString(key.farSecret))
+        assertEquals(vectors.getString("farPass"), base64.encodeToString(key.farPass))
     }
 
     @Test fun refusesOtherCodes() {

@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -31,6 +32,7 @@ import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowNetwork
 import org.robolectric.shadows.ShadowNetworkCapabilities
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 
 /** Enough of Android's media library to run real queries against. */
@@ -148,5 +150,45 @@ class LinkTest {
             // Hung up.
         }
         assertEquals(3, taken.size)
+    }
+
+    /**
+     * Over the internet, as if on mobile data. Start FarTests on a Mac with SHOOOOT_TEST_FAR, set
+     * the same here once it has written the link, and run `far/build.sh test` first.
+     */
+    @Test fun reachesARealMacFromAnotherNetwork() = runBlocking {
+        val text = System.getenv("SHOOOOT_TEST_FAR")
+        assumeNotNull(text)
+        val pairing = Pairing.parse(File(text!!).readText())!!
+        Pairing.save(app, pairing)
+        fun <T> timed(what: String, work: () -> T): T {
+            val start = System.nanoTime()
+            return work().also { println("PHONE $what in ${(System.nanoTime() - start) / 1_000_000} ms") }
+        }
+        assertTrue(timed("said hello") { pairing.introduce(app) })
+
+        val outbox = Outbox(app)
+        for ((name, size) in listOf("small.bin" to 200_000, "big.bin" to 10_000_000)) {
+            val file = File(app.cacheDir, name).apply { writeBytes(ByteArray(size) { (it * 31 % 251).toByte() }) }
+            shadowOf(app.contentResolver).registerInputStream(Uri.parse("content://test/$name"), file.inputStream())
+            outbox.addFile(pairing.key, Uri.parse("content://test/$name"))
+        }
+        assertTrue(timed("sent everything") { runBlocking { Sender.sendAll(app) } })
+        assertEquals(0, outbox.entries().size)
+
+        var got: String? = null
+        FarLink.open(app, pairing, 15_000)!!.use { link ->
+            println("PHONE direct: ${link.isDirect}")
+            try {
+                link.listen("Far phone", onOpen = { println("PHONE on the line") }) { _, _, file ->
+                    got = String(file!!)
+                    Thread { Thread.sleep(300); link.hangUp() }.start()
+                    true
+                }
+            } catch (e: IOException) {
+                // Hung up.
+            }
+        }
+        assertEquals("hello from far away", got)
     }
 }

@@ -6,7 +6,7 @@ import Testing
 
 struct Vectors: Decodable {
     struct Box: Decodable { let purpose, context, plaintext: String; let sealed: Data }
-    let pairKey, macName, pairLink, awayLink, channel, token: String
+    let pairKey, macName, pairLink, siteLink, awayLink, channel, token, farSecret, farPass: String
     let hosts: [String]
     let port: UInt16
     let boxes: [Box]
@@ -25,8 +25,13 @@ struct Vectors: Decodable {
         #expect(Vectors.key.bytes.base64URL == vectors.pairKey)
         #expect(Vectors.key.channel == vectors.channel)
         #expect(Vectors.key.token == vectors.token)
+        #expect(Vectors.key.farSecret.base64URL == vectors.farSecret)
+        #expect(Vectors.key.farPass.base64URL == vectors.farPass)
         let link = Vectors.key.pairLink(macName: vectors.macName, hosts: vectors.hosts, port: vectors.port)
         #expect(link == vectors.pairLink)
+        let site = Vectors.key.pairLink(
+            macName: vectors.macName, hosts: vectors.hosts, port: vectors.port, site: "https://example.com/app/")
+        #expect(site == vectors.siteLink)
         let away = Vectors.key.pairLink(
             macName: vectors.macName, hosts: vectors.hosts, port: vectors.port, relay: URL(string: "https://relay.example.com"))
         #expect(away == vectors.awayLink)

@@ -18,4 +18,5 @@ The Windows app includes QRCoder, https://github.com/codebude/QRCoder, under the
   permission notice shall be included in all copies or substantial portions of the Software. THE
   SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
-The Mac app includes none.
+All three apps include iroh, https://github.com/n0-computer/iroh, copyright 2025 N0, INC., under the MIT License or
+the Apache License 2.0, and the libraries it is built on. far/THIRD-PARTY.txt lists them all with their licences.

@@ -16,6 +16,8 @@ public final class SyncEngine {
     /// Where phones can reach this Mac, for the pairing code.
     public private(set) var hosts: [String] = []
     public private(set) var port: UInt16?
+    /// Whether phones on other networks can get here too.
+    public private(set) var isReachableFromAfar = false
 
     /// The phone that is listening right now, if one is.
     public private(set) var phone: String?
@@ -33,8 +35,10 @@ public final class SyncEngine {
     @ObservationIgnored private let shelf: Shelf
     @ObservationIgnored private let key: PairKey
     @ObservationIgnored private let site: URL?
+    @ObservationIgnored private let isOpenToFar: Bool
     @ObservationIgnored private let relay: Relay?
     @ObservationIgnored private var receiver: LANReceiver?
+    @ObservationIgnored private var far: FarDoor?
     @ObservationIgnored private var line: PhoneLine?
     @ObservationIgnored private var errand: CheckedContinuation<Void, Never>?
     @ObservationIgnored private var socket: URLSessionWebSocketTask?
@@ -45,7 +49,8 @@ public final class SyncEngine {
     @ObservationIgnored private let monitor = NWPathMonitor()
     private static let log = Logger(subsystem: "com.shoooot.mac", category: "sync")
 
-    public init(shelf: Shelf, outgoing: Shelf, key: PairKey, site: URL? = nil, relay: URL? = nil) {
+    public init(shelf: Shelf, outgoing: Shelf, key: PairKey, site: URL? = nil, relay: URL? = nil, isOpenToFar: Bool = false) {
+        self.isOpenToFar = isOpenToFar
         self.shelf = shelf
         self.outgoing = outgoing
         self.key = key
@@ -88,6 +93,8 @@ public final class SyncEngine {
         napping?.cancel()
         line?.hangUp()
         if let receiver { Task { await receiver.stop() } }
+        far?.close()
+        far = nil
     }
 
     /// Reconnects now instead of waiting. Call after the Mac wakes.
@@ -127,9 +134,24 @@ public final class SyncEngine {
             guard !Task.isCancelled else { return await receiver.stop() }
             self.receiver = receiver
             checkNetwork()
+            await openFarDoor()
         } catch {
             Self.log.error("LAN receiver didn't start: \(error)")
             if relay == nil { status = .offline("Something is stopping Shoooot from listening for your phone.") }
+        }
+    }
+
+    /// Lets phones in from other networks too. They arrive at the same port as the ones on this one.
+    private func openFarDoor() async {
+        guard isOpenToFar, let port else { return }
+        guard let far = await FarDoor.open(key: key, port: port) else {
+            return Self.log.error("Phones on other networks can't get here")
+        }
+        guard !Task.isCancelled else { return far.close() }
+        self.far = far
+        while !Task.isCancelled {
+            isReachableFromAfar = await far.isReachable()
+            try? await Task.sleep(for: .seconds(isReachableFromAfar ? 30 : 3))
         }
     }
 

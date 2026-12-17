@@ -34,9 +34,7 @@ struct SettingsView: View {
                     if model.isPaired { Button("Reset Pairing…", role: .destructive) { isConfirmingReset = true } }
                 }
             }
-            if model.engine?.hasRelay == true {
-                Section { LabeledContent("Away from your Wi-Fi") { Text(awayStatus).foregroundStyle(.secondary) } }
-            }
+            Section { LabeledContent("Away from your Wi-Fi") { Text(awayStatus).foregroundStyle(.secondary) } }
             if let problem {
                 Text(problem).font(.callout).foregroundStyle(Color.signal)
             }
@@ -52,10 +50,11 @@ struct SettingsView: View {
     }
 
     private var awayStatus: String {
-        switch model.engine?.status {
-        case .online: "Ready"
-        case .connecting, nil: "Connecting"
+        if model.engine?.isReachableFromAfar == true { return "Ready" }
+        return switch model.engine?.status {
+        case .online where model.engine?.hasRelay == true: "Ready"
         case .offline(let reason): reason
+        default: "Connecting"
         }
     }
 

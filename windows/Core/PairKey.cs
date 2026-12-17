@@ -13,12 +13,18 @@ sealed class PairKey
 {
     public byte[] Bytes { get; }
     private readonly byte[] sealKey;
+    /// <summary>Says where a phone on another network can call this PC.</summary>
+    public byte[] FarSecret { get; }
+    /// <summary>Gets it past the door when it does.</summary>
+    public byte[] FarPass { get; }
 
     public PairKey(byte[] bytes)
     {
         if (bytes.Length != 32) throw new ArgumentException("A pair key is 32 bytes");
         Bytes = bytes;
         sealKey = Derive("seal", 32);
+        FarSecret = Derive("far", 32);
+        FarPass = Derive("far-pass", 32);
     }
 
     public static PairKey Create() => new(RandomBytes(32));
@@ -66,13 +72,13 @@ sealed class PairKey
     private static byte[] Label(string purpose, string context) => Encoding.UTF8.GetBytes($"shoooot/v1/{purpose}/{context}");
 
     /// <summary>
-    /// The address in the QR code. This computer answers it with a page for installing the app. The key
-    /// is after the #, which browsers never send.
+    /// The address in the QR code. It has a page for installing the app: the one on the website, or this
+    /// computer's own if there's no site. The key is after the #, which browsers never send.
     /// </summary>
-    public string PairLink(string name, IReadOnlyList<string> hosts, int port)
+    public string PairLink(string name, IReadOnlyList<string> hosts, int port, string? site = null)
     {
         var key = Convert.ToBase64String(Bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        return $"http://{hosts[0]}:{port}/#v=1&k={key}&h={Encode(string.Join(",", hosts))}&p={port}&n={Encode(name)}";
+        return $"{site ?? $"http://{hosts[0]}:{port}/"}#v=1&k={key}&h={Encode(string.Join(",", hosts))}&p={port}&n={Encode(name)}";
     }
 
     private static string Encode(string text) => Uri.EscapeDataString(text).Replace("!", "%21").Replace("'", "%27")

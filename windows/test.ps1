@@ -50,6 +50,11 @@ Check 'serves the setup page' ((Invoke-WebRequest "http://127.0.0.1:$port/" -Use
 try { Invoke-WebRequest "http://127.0.0.1:$port/../pair.key" -UseBasicParsing | Out-Null; $leak = $true } catch { $leak = $false }
 Check 'serves nothing else' (-not $leak)
 
+# As if from mobile data: nothing but the key, by way of the internet.
+$call = (Resolve-Path far/target/release/examples/call.exe).Path
+for ($i = 0; $i -lt 20 -and -not (Find 'Works on any network, mobile data too. If Windows asks, let Shoooot through the firewall. Keep the code to yourself: it''s the key to your PC''s printer.'); $i++) { Start-Sleep 1 }
+Check "says it works on any network (after $i s)" ($i -lt 20); Picture '1b-pair-anywhere'
+
 Check 'meets a phone' ((Phone hello 'Pixel 9') -contains 'ok')
 Start-Sleep 1; Check 'welcomes it' ([bool](Find 'Pixel 9 is paired')); Picture '2-welcome'
 $done = Find 'Done'; [Hands]::Click($done.X, $done.Y); [Hands]::Away()
@@ -63,19 +68,27 @@ Check 'offers to drag all' ([bool](Find 'Drag all 5'))
 $kept = Get-ChildItem "$env:LOCALAPPDATA\Shoooot\items" -Recurse -Filter 'Card.png'
 Check 'keeps files byte for byte' ((Get-FileHash $kept.FullName).Hash -eq (Get-FileHash docs/card.png).Hash)
 
+$away = & node protocol/fake-phone.mjs "$env:LOCALAPPDATA\Shoooot\pair.key" "far:$call" send (Join-Path $samples 'Card.png') 'text:Sent from far away' 2>&1 | ForEach-Object { "$_" }
+$away | ForEach-Object { Write-Host "        $_" }
+Check 'takes things from another network' (@($away | Where-Object { $_ -match ': (ok|have)$' }).Count -eq 2)
+Check 'byte for byte as well' (@(Get-ChildItem "$env:LOCALAPPDATA\Shoooot\items" -Recurse -Filter 'Card*.png' | Where-Object { (Get-FileHash $_.FullName).Hash -eq (Get-FileHash docs/card.png).Hash }).Count -eq 2)
+$strange = [IO.Path]::GetTempFileName(); [IO.File]::WriteAllBytes($strange, [byte[]](1..32))
+& node protocol/fake-phone.mjs $strange "far:$call" hello 'Stranger' 2>&1 | Out-Null
+Check 'and not from a stranger' ($LASTEXITCODE -ne 0)
+
 $folder = 'C:\dropped'; New-Item -ItemType Directory -Force $folder | Out-Null
 Start-Process explorer $folder; Start-Sleep 4
 $window = (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -match 'dropped' } | Select-Object -First 1
 [Hands]::MoveWindow([IntPtr]$window.HWND, 40, 260, 800, 460, $true) | Out-Null; Start-Sleep 1
-$handle = Find 'Drag all 5'
+$handle = Find 'Drag all 7'
 [Hands]::Drag($handle.X, $handle.Y, 560, 560); Start-Sleep 2
 Check 'drags into Explorer' (@(Get-ChildItem $folder).Count -ge 3); Picture '5-dragged'
 [Hands]::Away()
 # So that what follows doesn't depend on the drag.
 Copy-Item (Join-Path $samples 'Icon.png'), (Join-Path $samples 'Notes.txt') $folder -Force
 
-[Hands]::Alt(0x37); Start-Sleep 1; $isAway = -not (Find 'Drag all 5')
-[Hands]::Alt(0x37); Start-Sleep 1; Check 'Alt+7 sends it away and back' ($isAway -or [bool](Find 'Drag all 5'))
+[Hands]::Alt(0x37); Start-Sleep 1; $isAway = -not (Find 'Drag all 7')
+[Hands]::Alt(0x37); Start-Sleep 1; Check 'Alt+7 sends it away and back' ($isAway -or [bool](Find 'Drag all 7'))
 $one = Find 'openstreetmap.org'; Check 'shows a link by its site' ([bool]$one)
 $listening = Start-Job { param($dir, $port) Set-Location $dir; & node protocol/fake-phone.mjs "$env:LOCALAPPDATA\Shoooot\pair.key" $port listen 34 2>&1 } -ArgumentList (Get-Location).Path, $port
 Start-Sleep 4

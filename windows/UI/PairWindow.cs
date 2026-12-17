@@ -12,11 +12,12 @@ namespace Shoooot;
 sealed class PairWindow : Window
 {
     private readonly Func<string?> link;
+    private readonly Func<bool> isOnline;
     private readonly Func<string> sendKeys, showKeys;
 
-    public PairWindow(Func<string?> link, Func<string> sendKeys, Func<string> showKeys)
+    public PairWindow(Func<string?> link, Func<bool> isOnline, Func<string> sendKeys, Func<string> showKeys)
     {
-        (this.link, this.sendKeys, this.showKeys) = (link, sendKeys, showKeys);
+        (this.link, this.isOnline, this.sendKeys, this.showKeys) = (link, isOnline, sendKeys, showKeys);
         Title = "Shoooot";
         Icon = BitmapFrame.Create(App.Resource("Shoooot.ico"));
         Width = 580;
@@ -44,7 +45,8 @@ sealed class PairWindow : Window
         var words = Column(
             Heading("Get it on your phone"),
             Plain("Use your phone's camera, then install the app from the page that opens. It comes already paired."),
-            Quiet("Put both on the same Wi-Fi, or this PC on your phone's hotspot. If Windows asks, let Shoooot through the firewall. Use a network you trust, because this code is the key to your PC's printer."),
+            Quiet((isOnline() ? "Works on any network, mobile data too." : "This PC is offline, so put both on the same Wi-Fi, or this PC on your phone's hotspot.")
+                + " If Windows asks, let Shoooot through the firewall. Keep the code to yourself: it's the key to your PC's printer."),
             copy);
         words.Margin = new Thickness(0, 22, 26, 22);
         var grid = new Grid();

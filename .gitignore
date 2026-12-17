@@ -3,6 +3,9 @@ node_modules/
 .dev.vars
 dist/
 mac/.build/
+mac/Far/
+far/target/
+android/app/src/main/jniLibs/
 android/.gradle/
 android/.kotlin/
 android/build/

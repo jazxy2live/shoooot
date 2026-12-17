@@ -124,11 +124,18 @@ static class App
     private static void ShowPairing()
     {
         if (pairing is not { IsVisible: true })
-            pairing = new PairWindow(
-                () => engine.Hosts.Count == 0 ? null : key.PairLink(Environment.MachineName, engine.Hosts, engine.Port),
-                () => sendKeys ?? "Alt+8", () => showKeys ?? "Alt+7");
+            pairing = new PairWindow(PairingLink, () => engine.IsReachableFromAfar, () => sendKeys ?? "Alt+8", () => showKeys ?? "Alt+7");
         pairing.Show();
         pairing.Activate();
+    }
+
+    /// <summary>The setup page that works from any network. Without internet, this PC has one of its own.</summary>
+    private const string Site = "https://jazxy2live.github.io/shoooot/app/";
+
+    private static string? PairingLink()
+    {
+        if (engine.Hosts.Count > 0) return key.PairLink(Environment.MachineName, engine.Hosts, engine.Port, engine.IsReachableFromAfar ? Site : null);
+        return engine.IsReachableFromAfar ? key.PairLink(Environment.MachineName, new[] { System.Net.Dns.GetHostName() + ".local" }, engine.Port, Site) : null;
     }
 
     /// <summary>Forgets every phone, makes a new key, and empties the shelf.</summary>
@@ -191,6 +198,10 @@ static class Check
 
         var hosts = ((System.Collections.ArrayList)vectors["hosts"]).Cast<string>().ToList();
         Expect("pairing link", key.PairLink((string)vectors["macName"], hosts, Convert.ToInt32(vectors["port"])) == (string)vectors["pairLink"]);
+        Expect("pairing link by the website", key.PairLink((string)vectors["macName"], hosts, Convert.ToInt32(vectors["port"]), "https://example.com/app/") == (string)vectors["siteLink"]);
+        string Web(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        Expect("far secret", Web(key.FarSecret) == (string)vectors["farSecret"]);
+        Expect("far pass", Web(key.FarPass) == (string)vectors["farPass"]);
         foreach (Dictionary<string, object> box in (System.Collections.ArrayList)vectors["boxes"])
         {
             var opened = key.Open(Convert.FromBase64String((string)box["sealed"]), (string)box["purpose"], (string)box["context"]);

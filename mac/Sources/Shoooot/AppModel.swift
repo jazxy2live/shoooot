@@ -63,12 +63,15 @@ final class AppModel {
 
     func send(_ parcel: Parcel) async throws { try await engine?.send(parcel.meta, parcel.file) }
 
+    /// The setup page that works from any network. Without internet, this Mac has one of its own.
+    private static let site = "https://jazxy2live.github.io/shoooot/app/"
+
     /// Nil until this Mac is on a network and listening.
     var pairLink: String? {
-        guard let engine, let port = engine.port, !engine.hosts.isEmpty else { return nil }
+        guard let engine, let port = engine.port, !engine.hosts.isEmpty || engine.isReachableFromAfar else { return nil }
         return key.pairLink(
             macName: Self.macName, hosts: engine.hosts + [LocalNetwork.name].compactMap(\.self), port: port,
-            relay: Self.relay)
+            site: engine.isReachableFromAfar ? Self.site : nil, relay: Self.relay)
     }
 
     /// Forgets every phone, makes a new key, and empties the shelf.
@@ -96,7 +99,8 @@ final class AppModel {
         engine?.stop()
         engine = nil
         let engine = SyncEngine(
-            shelf: shelf, outgoing: outgoing, key: key, site: Bundle.main.url(forResource: "web", withExtension: nil), relay: Self.relay)
+            shelf: shelf, outgoing: outgoing, key: key, site: Bundle.main.url(forResource: "web", withExtension: nil), relay: Self.relay,
+            isOpenToFar: true)
         engine.onIncoming = { [weak self] in self?.onIncoming() }
         engine.onArrival = { [weak self] item in
             self?.unseen += 1

@@ -16,6 +16,12 @@ class PairKey(val bytes: ByteArray) {
     /** Names our channel on the relay. */
     val channel: String = derive("channel", 16).joinToString("") { "%02x".format(it) }
 
+    /** Says where to call the computer from another network. */
+    val farSecret: ByteArray = derive("far", 32)
+
+    /** Gets us past the door when we do. */
+    val farPass: ByteArray = derive("far-pass", 32)
+
     /** Proves to the relay that we belong to it. */
     val token: String = Base64.getUrlEncoder().withoutPadding().encodeToString(derive("token", 32))
 

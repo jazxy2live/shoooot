@@ -5,7 +5,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { personalize } from "../web/personalize.js";
+import { personalize } from "../docs/app/personalize.js";
 
 const apk = new URL("../android/app/build/outputs/apk/release/app-release.apk", import.meta.url);
 const tools = join(process.env.ANDROID_HOME ?? join(homedir(), "Library/Android/sdk"), "build-tools");

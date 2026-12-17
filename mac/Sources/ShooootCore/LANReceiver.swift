@@ -20,6 +20,8 @@ actor LANReceiver {
     private static let usualPort: UInt16 = 47240
     private static let maxFrame = 2 * 1024 * 1024
     private static let maxConnections = 24
+    /// How long one item may take. From afar and through a relay, a big one needs minutes.
+    static let patience = 600.0
 
     private let key: PairKey
     /// The folder with the setup page and the phone app, for browsers.
@@ -140,7 +142,7 @@ actor LANReceiver {
             try await reply(answer, to: offer.id, on: connection)
             guard answer == .go else { return }
 
-            let blob = try await withDeadline(60, on: connection) { try await connection.read(offer.size) }
+            let blob = try await withDeadline(Self.patience, on: connection) { try await connection.read(offer.size) }
             let stored = await onBlob(offer, blob)
             try await reply(stored ? .ok : .no, to: offer.id, on: connection)
         } catch {
@@ -241,7 +243,7 @@ public final class PhoneLine: Sendable {
         let blob = try file.map { try key.seal($0, .blob, id) } ?? Data()
         try await push(Push(id: id, meta: meta, size: blob.count))
         if !blob.isEmpty { try await connection.write(blob) }
-        return try await answer(id, within: 60)
+        return try await answer(id, within: LANReceiver.patience)
     }
 
     func ping() async throws {
