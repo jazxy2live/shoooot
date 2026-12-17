@@ -36,12 +36,17 @@ class CopiedActivity : ShareActivity() {
 
 /** "Shoot copied" in the pull-down panel. */
 class CopiedTile : TileService() {
-    override fun onTileAdded() = remember(true)
-    override fun onTileRemoved() = remember(false)
+    override fun onTileAdded() = remember(this, true)
+    override fun onTileRemoved() = remember(this, false)
 
     override fun onStartListening() {
-        // A button, not a switch: never shown as on.
-        qsTile?.apply { state = Tile.STATE_INACTIVE }?.updateTile()
+        // Android only listens to tiles that are in the panel, however they got there.
+        remember(this, true)
+        qsTile?.apply {
+            // A button, not a switch: never shown as on.
+            state = Tile.STATE_INACTIVE
+            subtitle = getString(R.string.tile_copied_hint)
+        }?.updateTile()
     }
 
     override fun onClick() = unlockAndRun {
@@ -54,10 +59,9 @@ class CopiedTile : TileService() {
         }
     }
 
-    private fun remember(isAdded: Boolean) = preferences(this).edit().putBoolean("added", isAdded).apply()
-
     companion object {
         private fun preferences(context: Context) = context.getSharedPreferences("tile", Context.MODE_PRIVATE)
+        fun remember(context: Context, isAdded: Boolean) = preferences(context).edit().putBoolean("added", isAdded).apply()
         fun isAdded(context: Context) = preferences(context).getBoolean("added", false)
     }
 }

@@ -42,7 +42,7 @@ You need macOS 14 or later, or Windows 10 or 11, and Android 10 or later.
 | From your phone | |
 |---|---|
 | Photos, files, links, text | **Share**, then **Shoot it** |
-| Text in apps without that | Copy it, pull down the panel, tap **Shoot copied** |
+| Text in apps without that | Copy it, swipe down from the top, tap **Shoot copied**. The phone app has a button that adds it |
 | Every screenshot, by itself | Turn on **Always on** in the phone app |
 
 | From your computer | On a Mac | On Windows |
@@ -78,8 +78,8 @@ computer arrive while your phone's screen is on.
   and online. The phone app shows the reason under what is waiting.
 - **It's slow away from your Wi-Fi:** some networks don't let the two connect directly, and the public
   servers in between are slow with big files.
-- **Always on stops after a while:** some phones shut down background apps. In the phone app, tap
-  **Keep it running in the background**, and **Let it start by itself** if it's there.
+- **Always on stops after a while:** some phones shut down background apps. In the phone app, under
+  **Always on**, use **Keep it running**, and **Let it start by itself** if it's there.
 - **Nothing happens on the shortcut:** another app may have it. Right-click the star in the menu bar,
   or next to the clock on Windows, to see. On Windows it then uses **Ctrl+Alt+8** by itself.
 - **The phone can't reach a Windows PC:** open **Allow an app through Windows Firewall** and tick

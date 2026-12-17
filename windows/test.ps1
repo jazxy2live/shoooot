@@ -12,6 +12,7 @@ public static class Hands {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   public static void Alt(byte key) { keybd_event(0x12,0,0,UIntPtr.Zero); keybd_event(key,0,0,UIntPtr.Zero); keybd_event(key,0,2,UIntPtr.Zero); keybd_event(0x12,0,2,UIntPtr.Zero); }
+  public static void Press(byte key) { keybd_event(key,0,0,UIntPtr.Zero); keybd_event(key,0,2,UIntPtr.Zero); }
   public static void Click(int x, int y) { SetCursorPos(x,y); System.Threading.Thread.Sleep(150); mouse_event(2,0,0,0,UIntPtr.Zero); System.Threading.Thread.Sleep(60); mouse_event(4,0,0,0,UIntPtr.Zero); }
   public static void Drag(int x1, int y1, int x2, int y2) { SetCursorPos(x1,y1); System.Threading.Thread.Sleep(200); mouse_event(2,0,0,0,UIntPtr.Zero);
     for (int i=1;i<=30;i++) { SetCursorPos(x1+(x2-x1)*i/30, y1+(y2-y1)*i/30); mouse_event(1,0,0,0,UIntPtr.Zero); System.Threading.Thread.Sleep(30); }
@@ -123,6 +124,21 @@ Check 'Alt+8 sends what is picked in Explorer' (@($heard -match 'got file Notes.
 Check 'takes what is dropped on the car' (@($heard -match 'got image Icon.png').Count -eq 1)
 if (Test-Path "$env:LOCALAPPDATA\Shoooot\errors.txt") { Get-Content "$env:LOCALAPPDATA\Shoooot\errors.txt" | Select-Object -First 40 | Write-Host; $failures += 'errors while running' }
 Check 'still running' (-not $run.HasExited)
+
+# Its menu, and everything again in dark mode.
+if (-not (Find 'Settings')) { [Hands]::Alt(0x37); Start-Sleep 3 }
+$gear = Find 'Settings'; Check 'has a settings button' ([bool]$gear)
+if ($gear) { [Hands]::Click($gear.X, $gear.Y); Start-Sleep 1; Picture '10-menu'; [Hands]::Press(0x1B) }
+Stop-Process $run; Start-Sleep 2
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' AppsUseLightTheme 0 -Type DWord
+Remove-Item "$env:LOCALAPPDATA\Shoooot" -Recurse -Force
+$script:run = Start-Process $App -PassThru; Start-Sleep 7
+Check 'shows the code in the dark' ([bool](Find 'Get it on your phone')); Picture '11-dark-pair'
+Check 'meets a phone in the dark' ((Phone hello 'Pixel 9') -contains 'ok'); Start-Sleep 1; Picture '12-dark-welcome'
+$sent = Phone send (Join-Path $samples 'Card.png') 'link:https://www.openstreetmap.org/directions' 'text:Gate code is 2290. Ring twice, the bell is shy.'
+Start-Sleep 4; $gear = Find 'Settings'; if ($gear) { [Hands]::Click($gear.X, $gear.Y); Start-Sleep 1 }; Picture '13-dark-menu'
+Check 'still running in the dark' (-not $run.HasExited)
+if (Test-Path "$env:LOCALAPPDATA\Shoooot\errors.txt") { Get-Content "$env:LOCALAPPDATA\Shoooot\errors.txt" | Select-Object -First 40 | Write-Host; $failures += 'errors in the dark' }
 Stop-Process $run
 if ($failures) { Write-Host "`n$($failures.Count) wrong: $($failures -join '; ')"; exit 1 }
 Write-Host "`nAll good."

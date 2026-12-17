@@ -156,16 +156,16 @@ static class App
 
     private static Forms.ContextMenuStrip Menu()
     {
-        var menu = new Forms.ContextMenuStrip();
+        var menu = Theme.Now().Menu();
         void Add(string text, Action? action, string? keys = null) =>
-            menu.Items.Add(new Forms.ToolStripMenuItem(text, null, (_, _) => action?.Invoke()) { Enabled = action != null, ShortcutKeyDisplayString = keys });
+            menu.Items.Add(new Forms.ToolStripMenuItem(text, null, (_, _) => action?.Invoke()) { Enabled = action != null, ShortcutKeyDisplayString = keys, Padding = new Forms.Padding(0, 4, 0, 4) });
         Add("Show everything", road.ShowEverything, showKeys);
         Add("Send to phone", road.Call, sendKeys);
         Add(outgoing.Items.Count > 0 ? $"{outgoing.Items.Count} waiting for your phone" : engine.Phone != null ? $"{engine.Phone} is listening" : "Open Shoooot on your phone to connect", null);
         menu.Items.Add(new Forms.ToolStripSeparator());
         Add("Pair a phone…", ShowPairing);
         if (saved.Phones.Count > 0) Add("Reset pairing…", ResetPairing);
-        var startup = new Forms.ToolStripMenuItem("Start with Windows") { Checked = StartsWithWindows, CheckOnClick = true };
+        var startup = new Forms.ToolStripMenuItem("Start with Windows") { Checked = StartsWithWindows, CheckOnClick = true, Padding = new Forms.Padding(0, 4, 0, 4) };
         startup.CheckedChanged += (_, _) => StartsWithWindows = startup.Checked;
         menu.Items.Add(startup);
         menu.Items.Add(new Forms.ToolStripSeparator());

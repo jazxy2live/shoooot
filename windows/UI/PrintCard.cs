@@ -24,6 +24,7 @@ sealed class PrintCard : Grid
     private readonly Border tick;
     private readonly FrameworkElement hover;
     private readonly TextBlock? copyLabel;
+    private readonly Border? copyButton;
     private Point? pressed;
 
     /// <summary>The first web address in a note. Many apps share a link with a few words around it.</summary>
@@ -84,13 +85,13 @@ sealed class PrintCard : Grid
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 14) };
             if (LinkIn(item) != null)
             {
-                var open = Looks.Pill(meta.kind == "link" ? "Open" : "Open link", Looks.Ink, Brushes.White, () => OpenAsked?.Invoke(), 26);
+                var open = Looks.Pill(meta.kind == "link" ? "Open" : "Open link", Looks.Ink, Brushes.White, () => OpenAsked?.Invoke(), 26, Looks.OpenSymbol);
                 open.Margin = new Thickness(0, 0, 6, 0);
                 row.Children.Add(open);
             }
-            var copy = Looks.Pill("Copy", Looks.Ink, Brushes.White, () => CopyAsked?.Invoke(), 26);
-            copyLabel = (TextBlock)copy.Child;
-            row.Children.Add(copy);
+            copyButton = Looks.Pill("Copy", Looks.Ink, Brushes.White, () => CopyAsked?.Invoke(), 26, Looks.CopySymbol);
+            copyLabel = ((StackPanel)copyButton.Child).Children.OfType<TextBlock>().Last();
+            row.Children.Add(copyButton);
             hover = row;
         }
         // A link always shows what it can do. Everything else waits for the mouse.
@@ -131,12 +132,12 @@ sealed class PrintCard : Grid
 
     public async void ShowCopied()
     {
-        if (copyLabel == null) return;
+        if (copyLabel == null || copyButton == null) return;
         copyLabel.Text = "Copied";
-        ((Border)copyLabel.Parent).Background = Looks.Signal;
+        copyButton.Background = Looks.Signal;
         await System.Threading.Tasks.Task.Delay(1000);
         copyLabel.Text = "Copy";
-        ((Border)copyLabel.Parent).Background = Looks.Ink;
+        copyButton.Background = Looks.Ink;
     }
 
     private void DrawTick()

@@ -6,4 +6,12 @@
     <color name="button">#F4F4F5</color>
     <color name="on_button">#141416</color>
     <color name="signal_text">#FF7A52</color>
+    <color name="card">#202025</color>
+    <color name="signal_soft">#4A2517</color>
+    <color name="picture">#33414F</color>
+    <color name="panel">#2E2E35</color>
+    <color name="panel_soft">#4A4A54</color>
+    <color name="picture_line">#686874</color>
+    <color name="selection">#7A3A22</color>
+    <color name="switch_off">#6E6E79</color>
 </resources>

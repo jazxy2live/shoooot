@@ -13,7 +13,9 @@ static class Looks
 {
     public static readonly Brush Ink = Solid(0x1C, 0x1C, 0x1F), Road = Solid(0x29, 0x2B, 0x30), Signal = Solid(0xFF, 0x54, 0x21),
         Paper = Brushes.White, Faint = Solid(0x6A, 0x6A, 0x70), Glass = Solid(0xD9, 0xED, 0xFA);
-    public static readonly FontFamily Sans = new("Segoe UI"), Mono = new("Consolas"), Symbols = new("Segoe MDL2 Assets");
+    public static readonly FontFamily Sans = new("Segoe UI"), Mono = new("Consolas"), Symbols = new("Segoe Fluent Icons, Segoe MDL2 Assets");
+    /// <summary>Little pictures in that font.</summary>
+    public const string OpenSymbol = "\uE8A7", CopySymbol = "\uE8C8", HandSymbol = "\uE7C9";
 
     private static Brush Solid(byte r, byte g, byte b)
     {
@@ -29,13 +31,17 @@ static class Looks
     };
 
     /// <summary>A rounded button that works in a window that never takes the keyboard.</summary>
-    public static Border Pill(string text, Brush back, Brush fore, Action action, double height = 24)
+    public static Border Pill(string text, Brush back, Brush fore, Action action, double height = 24, string? symbol = null)
     {
+        var words = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        if (symbol != null)
+            words.Children.Add(new TextBlock { Text = symbol, FontFamily = Symbols, FontSize = 11, Foreground = fore, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 5, 0) });
+        words.Children.Add(new TextBlock { Text = text, FontFamily = Sans, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = fore, VerticalAlignment = VerticalAlignment.Center });
         var pill = new Border
         {
-            Background = back, CornerRadius = new CornerRadius(height / 2), Height = height, Padding = new Thickness(10, 0, 10, 0), Cursor = Cursors.Hand,
-            Child = new TextBlock { Text = text, FontFamily = Sans, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = fore, VerticalAlignment = VerticalAlignment.Center },
+            Background = back, CornerRadius = new CornerRadius(height / 2), Height = height, Padding = new Thickness(symbol == null ? 10 : 9, 0, 10, 0), Cursor = Cursors.Hand, Child = words,
         };
+        Answers(pill);
         OnClick(pill, action);
         return pill;
     }
@@ -48,8 +54,23 @@ static class Looks
             Margin = new Thickness(1), Cursor = Cursors.Hand, ToolTip = help,
             Child = new TextBlock { Text = symbol, FontFamily = Symbols, FontSize = 10, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
+        Name(button, help);
+        Answers(button);
         OnClick(button, action);
         return button;
+    }
+
+    /// <summary>What screen readers call a button that only has a symbol on it.</summary>
+    public static void Name(Border button, string name) => System.Windows.Automation.AutomationProperties.SetName(button.Child, name);
+
+    /// <summary>Shows that something can be pressed, and when it is.</summary>
+    public static void Answers(Border button)
+    {
+        button.RenderTransformOrigin = new Point(0.5, 0.5);
+        button.MouseEnter += (_, _) => button.Opacity = 0.84;
+        button.MouseLeave += (_, _) => { button.Opacity = 1; button.RenderTransform = null; };
+        button.PreviewMouseLeftButtonDown += (_, _) => button.RenderTransform = new ScaleTransform(0.95, 0.95);
+        button.PreviewMouseLeftButtonUp += (_, _) => button.RenderTransform = null;
     }
 
     public static void OnClick(UIElement element, Action action)

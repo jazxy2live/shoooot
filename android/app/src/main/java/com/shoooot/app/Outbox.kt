@@ -71,8 +71,7 @@ class Outbox(private val context: Context) {
         val bytes = text.toByteArray()
         // Long text travels better as a file.
         if (bytes.size > MAX_INLINE_TEXT) return add(key, "file", "Text.txt", "text/plain", bytes)
-        val isLink = text.trim().let { it.startsWith("https://") || it.startsWith("http://") } && text.trim().none(Char::isWhitespace)
-        if (isLink) add(key, "link", "", "text/plain", null, text.trim()) else add(key, "text", "", "text/plain", null, text)
+        if (isLink(text)) add(key, "link", "", "text/plain", null, text.trim()) else add(key, "text", "", "text/plain", null, text)
     }
 
     fun addFile(key: PairKey, uri: Uri) {
@@ -122,6 +121,9 @@ class Outbox(private val context: Context) {
         private const val OFFER = "offer.json"
         private const val BLOB = "blob"
         private val counter = java.util.concurrent.atomic.AtomicInteger()
+
+        fun isLink(text: String) =
+            text.trim().let { it.startsWith("https://") || it.startsWith("http://") } && text.trim().none(Char::isWhitespace)
 
         /** What the owner calls it. The model is often just a part number. */
         fun phoneName(context: Context): String =

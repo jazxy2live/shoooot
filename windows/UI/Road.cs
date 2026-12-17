@@ -87,7 +87,7 @@ sealed class Road : Window
         var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         left.Children.Add(RoadButton("", "Put away", Away));
         left.Children.Add(RoadButton("", "Settings", () => MenuAsked?.Invoke()));
-        sendCopiedButton = Looks.Pill("Send what I copied", Looks.Paper, Looks.Ink, SendCopied, 21);
+        sendCopiedButton = Looks.Pill("Send what I copied", Looks.Paper, Looks.Ink, SendCopied, 21, Looks.CopySymbol);
         sendCopiedButton.HorizontalAlignment = HorizontalAlignment.Right;
         sendCopiedButton.VerticalAlignment = VerticalAlignment.Center;
         sendCopiedButton.Margin = new Thickness(0, 0, 8, 0);
@@ -145,6 +145,8 @@ sealed class Road : Window
             Width = 28, Height = RoadHeight, Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = help,
             Child = new TextBlock { Text = symbol, FontFamily = Looks.Symbols, FontSize = 12, Foreground = Brushes.White, Opacity = 0.85, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
+        Looks.Name(button, help);
+        Looks.Answers(button);
         Looks.OnClick(button, action);
         return button;
     }
@@ -228,7 +230,7 @@ sealed class Road : Window
         if (cards.Count > 1)
         {
             var handle = Looks.Pill(picked.Count > 0 ? $"Drag {picked.Count} picked" : $"Drag all {cards.Count}",
-                picked.Count > 0 ? Looks.Signal : Looks.Paper, picked.Count > 0 ? Brushes.White : Looks.Ink, () => { }, 21);
+                picked.Count > 0 ? Looks.Signal : Looks.Paper, picked.Count > 0 ? Brushes.White : Looks.Ink, () => { }, 21, Looks.HandSymbol);
             handle.ToolTip = "Drag this to where you want them";
             DragFrom(handle);
             label.Children.Add(handle);

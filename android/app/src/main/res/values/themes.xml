@@ -10,4 +10,22 @@
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:windowDisablePreview">true</item>
     </style>
+
+    <style name="Words"><item name="android:textColor">@color/ink</item><item name="android:textSize">17sp</item><item name="android:textStyle">bold</item></style>
+    <style name="Words.Section"><item name="android:textSize">21sp</item></style>
+    <style name="Words.Quiet"><item name="android:textColor">@color/ink_soft</item><item name="android:textSize">15sp</item><item name="android:textStyle">normal</item><item name="android:lineSpacingMultiplier">1.12</item></style>
+    <!-- Inside the pictures, which look the same whatever size of text someone uses. -->
+    <style name="Words.Tiny"><item name="android:textSize">11dp</item><item name="android:gravity">center</item><item name="android:maxLines">1</item></style>
+
+    <style name="Soft" parent="android:Widget.DeviceDefault.Button.Borderless">
+        <item name="android:background">@drawable/button_soft</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">84dp</item>
+        <item name="android:paddingLeft">18dp</item>
+        <item name="android:paddingRight">18dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/signal_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>

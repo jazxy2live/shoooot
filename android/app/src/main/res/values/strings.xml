@@ -11,7 +11,7 @@
     <string name="title_paired">Paired with %s</string>
     <string name="title_unreachable">Can\'t reach %s</string>
     <string name="body_unreachable">Check that Shoooot is open on your computer, and that both are online. Then try again.</string>
-    <string name="body_paired">Share anything and tap Shoot it, on Wi-Fi or mobile data. To get things from your computer, just open this app.</string>
+    <string name="body_paired">Works on Wi-Fi and mobile data. To get things from your computer, just open this app.</string>
     <string name="try_again">Try again</string>
     <string name="not_a_code">That isn\'t a Shoooot code.</string>
     <string name="confirm_title">Pair with %s?</string>
@@ -24,19 +24,19 @@
     <string name="shoot_copied">Shoot copied</string>
     <string name="shoot_what_i_copied">Shoot what I copied</string>
     <string name="copy_first">Copy something first</string>
-    <string name="add_tile">Add Shoot copied to your pull-down panel</string>
+    <string name="add_tile">Add the Shoot copied button</string>
     <string name="always_on">Always on</string>
     <string name="always_on_body">Screenshots go to your computer by themselves, and things from your computer arrive even when this is closed.</string>
     <string name="status_looking">Looking for your computer…</string>
     <string name="status_not_found">Can\'t find your computer. Is it awake and online?</string>
     <string name="status_connected">Connected. Send something from your computer and it lands here.</string>
-    <string name="status_always">You can close this. It keeps going.</string>
+    <string name="status_always">Always on. You can close this app, it keeps going.</string>
     <plurals name="status_arrived">
         <item quantity="one">%d thing arrived from your computer</item>
         <item quantity="other">%d things arrived from your computer</item>
     </plurals>
     <string name="tile_always_on">Shoooot always on</string>
-    <string name="keep_running">Keep it running in the background</string>
+    <string name="keep_running">Keep it running</string>
     <string name="allow_autostart">Let it start by itself</string>
     <string name="needs_photos">To see new screenshots, Shoooot needs access to all photos. Choose Allow all in Settings.</string>
     <string name="open_settings">Open Settings</string>
@@ -50,10 +50,6 @@
     <string name="arrived_link">Link from your computer</string>
     <string name="arrived_image">Saved to your gallery</string>
     <string name="arrived_file">Saved to Downloads</string>
-    <plurals name="sending">
-        <item quantity="one">Shooting to %2$s</item>
-        <item quantity="other">Shooting %1$d to %2$s</item>
-    </plurals>
     <plurals name="sending_some_too_big">
         <item quantity="one">Shooting %1$d. The rest are over 10 MB.</item>
         <item quantity="other">Shooting %1$d. The rest are over 10 MB.</item>
@@ -62,4 +58,33 @@
         <item quantity="one">%d item is waiting for your computer</item>
         <item quantity="other">%d items are waiting for your computer</item>
     </plurals>
+    <string name="by_itself">Let it work by itself</string>
+    <string name="ways">How to shoot something</string>
+    <string name="share">Share</string>
+    <string name="example_text">Gate code is 2290</string>
+    <string name="keep_running_body">Otherwise your phone may close it to save battery.</string>
+    <string name="keep_running_button">Allow it</string>
+    <string name="allow_autostart_body">So it comes back after a restart. A list of apps opens: switch on Shoooot there.</string>
+    <string name="allow_autostart_button">Open the list</string>
+    <string name="way_share">Photos and files</string>
+    <string name="way_share_body">Pick them anywhere, tap Share, then Shoot it.</string>
+    <string name="way_text">Text and links</string>
+    <string name="way_text_body">Hold your finger on the text to select it, tap Share, then Shoot it. In some apps Shoot it is right there in the first menu, or behind ⋮.</string>
+    <string name="way_tile">Anything you copied</string>
+    <string name="way_tile_body">No Share button? Copy it, swipe down from the top of your screen, and tap Shoot copied. It sends the last thing you copied.</string>
+    <string name="tile_added">It\'s there. Swipe down twice to see all your buttons.</string>
+    <string name="tile_by_hand">To put it there, swipe down twice, tap the pencil, and drag Shoot copied up.</string>
+    <string name="tile_copied_hint">Sends what you copied</string>
+    <string name="sending_this">Shooting %1$s to %2$s</string>
+    <string name="quoted">“%s”</string>
+    <plurals name="photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="things">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <string name="always_on_off">It\'s off. Tap to turn it on.</string>
+    <string name="always_on_on">It\'s on.</string>
 </resources>

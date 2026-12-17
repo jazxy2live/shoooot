@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Some text being selected, the menu that comes up, and the sheet after tapping Share in it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="204dp" android:background="@drawable/picture" android:importantForAccessibility="noHideDescendants">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center_horizontal" android:orientation="vertical">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="38dp" android:background="@drawable/panel" android:gravity="center_vertical" android:paddingHorizontal="5dp">
+            <TextView style="@style/Words.Tiny" android:layout_width="wrap_content" android:layout_height="28dp" android:paddingHorizontal="13dp" android:text="@android:string/copy" />
+            <TextView style="@style/Words.Tiny" android:layout_width="wrap_content" android:layout_height="28dp" android:background="@drawable/pointer" android:paddingHorizontal="13dp" android:text="@string/share" />
+            <TextView style="@style/Words.Tiny" android:layout_width="wrap_content" android:layout_height="28dp" android:paddingHorizontal="13dp" android:text="⋮" />
+        </LinearLayout>
+        <TextView style="@style/Words.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:background="@drawable/selection" android:paddingHorizontal="4dp" android:paddingVertical="2dp" android:text="@string/example_text" android:textSize="15dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:background="@drawable/sheet" android:baselineAligned="false" android:gravity="center_vertical" android:paddingHorizontal="12dp" android:paddingVertical="9dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical" android:paddingVertical="7dp">
+            <View android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/dot" />
+            <View android:layout_width="30dp" android:layout_height="6dp" android:layout_marginTop="9dp" android:background="@drawable/line" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.25" android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/pointer" android:paddingVertical="7dp">
+            <ImageView android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/dot_ours" android:padding="6dp" android:src="@drawable/ic_notice" android:tint="#FFFFFF" />
+            <TextView style="@style/Words.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/shoot_it" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical" android:paddingVertical="7dp">
+            <View android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/dot" />
+            <View android:layout_width="30dp" android:layout_height="6dp" android:layout_marginTop="9dp" android:background="@drawable/line" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical" android:paddingVertical="7dp">
+            <View android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/dot" />
+            <View android:layout_width="30dp" android:layout_height="6dp" android:layout_marginTop="9dp" android:background="@drawable/line" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -60,11 +60,24 @@ open class ShareActivity : Activity() {
                         added == 0 && tooBig > 0 -> getString(R.string.too_big)
                         added == 0 -> getString(ifNothing)
                         tooBig > 0 -> resources.getQuantityString(R.plurals.sending_some_too_big, added, added)
-                        else -> resources.getQuantityString(R.plurals.sending, added, added, pairing.macName)
+                        else -> getString(R.string.sending_this, describe(uris, added, text.orEmpty().trim()), pairing.macName)
                     }
                 )
                 finish()
             }
+        }
+    }
+
+    /** So that it's clear what just left, above all when it came from the clipboard. */
+    private fun describe(uris: List<Uri>, added: Int, text: String): String = when {
+        uris.isNotEmpty() -> {
+            val arePhotos = uris.all { contentResolver.getType(it)?.startsWith("image/") == true }
+            resources.getQuantityString(if (arePhotos) R.plurals.photos else R.plurals.things, added, added)
+        }
+        Outbox.isLink(text) -> Uri.parse(text).host?.removePrefix("www.") ?: text.take(24)
+        else -> {
+            val line = text.replace(Regex("\\s+"), " ")
+            getString(R.string.quoted, if (line.length > 26) line.take(24).trimEnd() + "…" else line)
         }
     }
 

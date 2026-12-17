@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The panel that comes down from the top of the screen. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="168dp" android:background="@drawable/picture" android:importantForAccessibility="noHideDescendants">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:layout_marginHorizontal="14dp" android:background="@drawable/panel" android:gravity="center_horizontal" android:orientation="vertical" android:padding="10dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false">
+            <LinearLayout android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/tile" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+                <View android:layout_width="20dp" android:layout_height="20dp" android:background="@drawable/line" />
+                <View android:layout_width="46dp" android:layout_height="7dp" android:layout_marginStart="10dp" android:background="@drawable/line" />
+            </LinearLayout>
+            <View android:layout_width="8dp" android:layout_height="1dp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/tile" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+                <View android:layout_width="20dp" android:layout_height="20dp" android:background="@drawable/line" />
+                <View android:layout_width="34dp" android:layout_height="7dp" android:layout_marginStart="10dp" android:background="@drawable/line" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:baselineAligned="false">
+            <LinearLayout android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/tile_ours" android:gravity="center_vertical" android:paddingHorizontal="10dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_notice" android:tint="#FFFFFF" />
+                <TextView style="@style/Words.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="@string/shoot_copied" android:textColor="#FFFFFF" android:textSize="12dp" />
+            </LinearLayout>
+            <View android:layout_width="8dp" android:layout_height="1dp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/tile" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+                <View android:layout_width="20dp" android:layout_height="20dp" android:background="@drawable/line" />
+                <View android:layout_width="40dp" android:layout_height="7dp" android:layout_marginStart="10dp" android:background="@drawable/line" />
+            </LinearLayout>
+        </LinearLayout>
+        <View android:layout_width="36dp" android:layout_height="4dp" android:layout_marginTop="12dp" android:background="@drawable/line" />
+    </LinearLayout>
+</FrameLayout>

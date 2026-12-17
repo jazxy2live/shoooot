@@ -51,7 +51,10 @@ class MainActivity : ComponentActivity() {
             insets
         }
         findViewById<Button>(R.id.secondary).setOnClickListener { scan() }
-        findViewById<Switch>(R.id.always_on).setOnClickListener { flip((it as Switch).isChecked) }
+        val switch = findViewById<Switch>(R.id.always_on)
+        switch.setOnClickListener { flip(switch.isChecked) }
+        // A small switch is easy to miss, so the whole card works too.
+        findViewById<View>(R.id.always_on_row).setOnClickListener { switch.performClick() }
         findViewById<Button>(R.id.add_tile).setOnClickListener { addTile() }
         findViewById<Button>(R.id.keep_running).setOnClickListener { askToKeepRunning() }
         findViewById<Button>(R.id.autostart).setOnClickListener { openAutostart() }
@@ -139,11 +142,17 @@ class MainActivity : ComponentActivity() {
             else -> getString(if (isTakingLong) R.string.status_not_found else R.string.status_looking)
         }
         findViewById<Switch>(R.id.always_on).isChecked = isOn
-        findViewById<View>(R.id.add_tile).visibility =
-            if (Build.VERSION.SDK_INT >= 33 && !CopiedTile.isAdded(this)) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.always_on_state).setText(if (isOn) R.string.always_on_on else R.string.always_on_off)
+        val hasTile = CopiedTile.isAdded(this)
+        val canAdd = Build.VERSION.SDK_INT >= 33 && !hasTile
+        findViewById<View>(R.id.add_tile).visibility = if (canAdd) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.tile_hint).apply {
+            visibility = if (canAdd) View.GONE else View.VISIBLE
+            setText(if (hasTile) R.string.tile_added else R.string.tile_by_hand)
+        }
         val isLimited = !getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
-        findViewById<View>(R.id.keep_running).visibility = if (isOn && isLimited) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.autostart).visibility = if (isOn && hasAutostart()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.keep_running_step).visibility = if (isOn && isLimited) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.autostart_step).visibility = if (isOn && hasAutostart()) View.VISIBLE else View.GONE
     }
 
     /** Android asks, and puts it there. Without this people would have to edit the panel by hand. */
@@ -152,7 +161,12 @@ class MainActivity : ComponentActivity() {
         getSystemService(StatusBarManager::class.java).requestAddTileService(
             ComponentName(this, CopiedTile::class.java), getString(R.string.shoot_copied),
             Icon.createWithResource(this, R.drawable.ic_notice), mainExecutor,
-        ) { drawStatus() }
+        ) { answer ->
+            val isThere = answer == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                answer == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+            if (isThere) CopiedTile.remember(this, true)
+            drawStatus()
+        }
     }
 
     // Always on
@@ -267,7 +281,9 @@ class MainActivity : ComponentActivity() {
         findViewById<Button>(R.id.secondary).visibility =
             if (state == State.PAIRED || state == State.UNREACHABLE) View.VISIBLE else View.GONE
 
-        findViewById<View>(R.id.paired).visibility = if (state == State.PAIRED) View.VISIBLE else View.GONE
+        for (part in listOf(R.id.status, R.id.paired)) {
+            findViewById<View>(part).visibility = if (state == State.PAIRED) View.VISIBLE else View.GONE
+        }
         drawStatus()
 
         showWaiting.run()

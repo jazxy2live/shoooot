@@ -94,7 +94,7 @@ class ShareTest {
         val pairing = Pairing.parse(offline)!!.also { Pairing.save(app, it) }
         shareBatch(picture("a.png", 1000), picture("b.png", 2000), picture("c.png", 3000))
         assertEquals(listOf("a.png", "b.png", "c.png"), metas(pairing.key).map { it.getString("name") })
-        assertEquals("Shooting 3 to Test Mac", ShadowToast.getTextOfLatestToast())
+        assertEquals("Shooting 3 things to Test Mac", ShadowToast.getTextOfLatestToast())
 
         val first = Outbox(app).entries().first()
         assertEquals(1000, pairing.key.open(first.blob!!.readBytes(), "blob", first.id).size)
@@ -163,6 +163,17 @@ class ShareTest {
         Outbox(app).entries().forEach { it.delete() }
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
         assertEquals(View.GONE, label.visibility)
+    }
+
+    @Test fun saysWhatItSent() {
+        Pairing.save(app, Pairing.parse(offline)!!)
+        fun said(text: String): String {
+            share(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
+            return ShadowToast.getTextOfLatestToast()
+        }
+        assertEquals("Shooting “Gate code is 2290” to Test Mac", said("Gate code\nis 2290"))
+        assertEquals("Shooting “Ring twice, the bell is…” to Test Mac", said("Ring twice, the bell is shy and so am I"))
+        assertEquals("Shooting openstreetmap.org to Test Mac", said("https://www.openstreetmap.org/directions"))
     }
 
     @Test fun asksToPairFirst() {

@@ -11,14 +11,14 @@
         android:layout_height="wrap_content"
         android:gravity="bottom"
         android:orientation="vertical"
-        android:paddingHorizontal="28dp"
+        android:paddingHorizontal="22dp"
         android:paddingTop="28dp"
         android:paddingBottom="28dp">
 
         <ImageView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="28dp"
+            android:layout_marginBottom="24dp"
             android:importantForAccessibility="no"
             android:src="@drawable/glyph" />
 
@@ -50,102 +50,16 @@
             android:textSize="15sp"
             android:visibility="gone" />
 
-        <LinearLayout
-            android:id="@+id/paired"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
+        <TextView
                 android:id="@+id/status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
+                android:layout_marginTop="16dp"
                 android:accessibilityLiveRegion="polite"
                 android:textColor="@color/signal_text"
                 android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:minHeight="76dp"
-                android:paddingVertical="10dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="16dp"
-                    android:layout_weight="1"
-                    android:importantForAccessibility="noHideDescendants"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/always_on"
-                        android:textColor="@color/ink"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/always_on_body"
-                        android:textColor="@color/ink_soft"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <Switch
-                    android:id="@+id/always_on"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:contentDescription="@string/always_on" />
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/add_tile"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:paddingHorizontal="0dp"
-                android:text="@string/add_tile"
-                android:textAllCaps="false"
-                android:textColor="@color/signal_text"
-                android:textSize="15sp"
                 android:textStyle="bold"
-                android:visibility="gone" />
-
-            <Button
-                android:id="@+id/keep_running"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:paddingHorizontal="0dp"
-                android:text="@string/keep_running"
-                android:textAllCaps="false"
-                android:textColor="@color/signal_text"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <Button
-                android:id="@+id/autostart"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:paddingHorizontal="0dp"
-                android:text="@string/allow_autostart"
-                android:textAllCaps="false"
-                android:textColor="@color/signal_text"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </LinearLayout>
+            android:visibility="gone" />
 
         <Button
             android:id="@+id/primary"
@@ -158,15 +72,63 @@
             android:textColor="@color/on_button"
             android:textSize="17sp" />
 
+        <LinearLayout
+            android:id="@+id/paired"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView style="@style/Words.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="34dp" android:accessibilityHeading="true" android:text="@string/by_itself" />
+            <LinearLayout android:id="@+id/always_on_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/card_pressable" android:gravity="center_vertical" android:padding="18dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="16dp" android:layout_weight="1" android:importantForAccessibility="noHideDescendants" android:orientation="vertical">
+                    <TextView style="@style/Words" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/always_on" />
+                    <TextView style="@style/Words.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/always_on_body" />
+                    <TextView android:id="@+id/always_on_state" style="@style/Words.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/signal_text" android:textStyle="bold" />
+                </LinearLayout>
+                <Switch android:id="@+id/always_on" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/always_on" android:showText="false" android:splitTrack="false" android:switchMinWidth="56dp" android:thumb="@drawable/switch_thumb" android:thumbTint="@null" android:track="@drawable/switch_track" android:trackTint="@null" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/keep_running_step" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/card" android:orientation="vertical" android:padding="18dp" android:visibility="gone">
+                <TextView style="@style/Words" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/keep_running" />
+                <TextView style="@style/Words.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/keep_running_body" />
+                <Button android:id="@+id/keep_running" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/keep_running_button" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/autostart_step" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/card" android:orientation="vertical" android:padding="18dp" android:visibility="gone">
+                <TextView style="@style/Words" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/allow_autostart" />
+                <TextView style="@style/Words.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/allow_autostart_body" />
+                <Button android:id="@+id/autostart" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/allow_autostart_button" />
+            </LinearLayout>
+
+            <TextView style="@style/Words.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="34dp" android:accessibilityHeading="true" android:text="@string/ways" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/card" android:orientation="vertical" android:padding="16dp">
+                <include layout="@layout/picture_share" />
+                <TextView style="@style/Words" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/way_share" />
+                <TextView style="@style/Words.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/way_share_body" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/card" android:orientation="vertical" android:padding="16dp">
+                <include layout="@layout/picture_text" />
+                <TextView style="@style/Words" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/way_text" />
+                <TextView style="@style/Words.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/way_text_body" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/card" android:orientation="vertical" android:padding="16dp">
+                <include layout="@layout/picture_tile" />
+                <TextView style="@style/Words" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/way_tile" />
+                <TextView style="@style/Words.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/way_tile_body" />
+                <Button android:id="@+id/add_tile" style="@style/Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/add_tile" />
+                <TextView android:id="@+id/tile_hint" style="@style/Words.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/signal_text" android:textStyle="bold" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
         <Button
             android:id="@+id/secondary"
             style="?android:attr/borderlessButtonStyle"
+            android:background="@drawable/button_line"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="28dp"
             android:text="@string/scan_again"
             android:textAllCaps="false"
-            android:textColor="@color/ink_soft"
+            android:textColor="@color/ink"
             android:textSize="15sp" />
     </LinearLayout>
 </ScrollView>
