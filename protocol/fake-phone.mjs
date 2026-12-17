@@ -18,13 +18,13 @@ const way = isFar ? await callFromAfar(port.slice(4)) : Number(port);
 
 async function callFromAfar(program) {
   const bridge = spawn(program, { stdio: ["pipe", "pipe", "inherit"] });
-  bridge.unref();
-  for (const pipe of [bridge.stdin, bridge.stdout]) pipe.unref();
   bridge.stdin.write(derive("far"));
   const [line] = await Promise.race([
     new Promise((resolve) => bridge.stdout.once("data", (text) => resolve([String(text)]))),
     new Promise((_, reject) => bridge.once("exit", () => reject(new Error("Can't be reached from afar")))),
   ]);
+  // Nothing more to hear from it. It ends when this does.
+  for (const open of [bridge, bridge.stdin, bridge.stdout]) open.unref();
   console.log(`connected ${line.trim().split(" ").slice(1).join(" ")}`);
   return parseInt(line);
 }
