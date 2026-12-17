@@ -39,7 +39,7 @@ function Phone { & node protocol/fake-phone.mjs "$env:LOCALAPPDATA\Shoooot\pair.
 
 New-Item -ItemType Directory -Force $Out | Out-Null
 $samples = Join-Path $env:TEMP 'samples'; New-Item -ItemType Directory -Force $samples | Out-Null
-Copy-Item docs/card.png (Join-Path $samples 'Card.png'); Copy-Item docs/touch-icon.png (Join-Path $samples 'Icon.png'); Copy-Item NOTICE (Join-Path $samples 'Notes.txt')
+Copy-Item docs/card.png (Join-Path $samples 'Card.png'); Copy-Item docs/touch-icon.png (Join-Path $samples 'Icon.png'); Copy-Item NOTICE (Join-Path $samples 'Notes.txt'); Copy-Item docs/card.png (Join-Path $samples 'Far.png')
 
 $script:run = Start-Process $App -PassThru
 Start-Sleep 5
@@ -69,10 +69,10 @@ Check 'offers to drag all' ([bool](Find 'Drag all 5'))
 $kept = Get-ChildItem "$env:LOCALAPPDATA\Shoooot\items" -Recurse -Filter 'Card.png'
 Check 'keeps files byte for byte' ((Get-FileHash $kept.FullName).Hash -eq (Get-FileHash docs/card.png).Hash)
 
-$away = & node protocol/fake-phone.mjs "$env:LOCALAPPDATA\Shoooot\pair.key" "far:$call" send (Join-Path $samples 'Card.png') 'text:Sent from far away' 2>&1 | ForEach-Object { "$_" }
+$away = & node protocol/fake-phone.mjs "$env:LOCALAPPDATA\Shoooot\pair.key" "far:$call" send (Join-Path $samples 'Far.png') 'text:Sent from far away' 2>&1 | ForEach-Object { "$_" }
 $away | ForEach-Object { Write-Host "        $_" }
 Check 'takes things from another network' (@($away | Where-Object { $_ -match ': (ok|have)$' }).Count -eq 2)
-Check 'byte for byte as well' (@(Get-ChildItem "$env:LOCALAPPDATA\Shoooot\items" -Recurse -Filter 'Card*.png' | Where-Object { (Get-FileHash $_.FullName).Hash -eq (Get-FileHash docs/card.png).Hash }).Count -eq 2)
+Check 'byte for byte as well' (@(Get-ChildItem "$env:LOCALAPPDATA\Shoooot\items" -Recurse -Filter 'Far.png' | Where-Object { (Get-FileHash $_.FullName).Hash -eq (Get-FileHash docs/card.png).Hash }).Count -eq 1)
 $strange = [IO.Path]::GetTempFileName(); [IO.File]::WriteAllBytes($strange, [byte[]](1..32))
 # Its complaint is expected, and PowerShell would stop at it.
 & cmd /c "node protocol/fake-phone.mjs `"$strange`" `"far:$call`" hello Stranger >nul 2>&1"
