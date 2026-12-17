@@ -31,7 +31,7 @@
   header { padding-block: clamp(28px, 5.6svh, 100px) clamp(24px, 3.2svh, 50px); }
   h1 { font-size: clamp(40px, min(7.6vw, 13.6svh), 230px); line-height: .98; letter-spacing: -.04em; }
   h1 span { display: block; }
-  h1 b { font-weight: inherit; }
+  h1 b { font-weight: inherit; white-space: nowrap; }
   .lead { margin-top: .8em; font-size: clamp(18px, min(1.6vw, 3.1svh), 44px); line-height: 1.4; color: var(--soft); text-wrap: pretty; }
 
   /* What you see on the Mac. --u is one point of it. */
@@ -47,42 +47,34 @@
   @media (max-width: 760px) { .slip { display: none; } .scene { --u: min(.178vw, .3svh); } }
   @media (max-width: 480px) { .photo.wide { display: none; } .scene { --u: .275vw; } }
 
-  .road { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.6em 4em;
+  .road { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.6em 2.6em;
     padding-block: clamp(22px, 3.2svh, 60px) max(clamp(22px, 3.2svh, 60px), env(safe-area-inset-bottom));
     font-size: clamp(17px, min(1.15vw, 2.2svh), 32px); color: var(--on-road); }
   .install { flex: 1 1 22em; max-width: 50em; min-width: 0; container-type: inline-size; }
-  .command { display: flex; align-items: stretch; border-radius: .8em; background: #000; overflow: hidden; }
-  /* Sized so the longest command fits beside its buttons, and the same for both. Where it can't, it fades out. */
-  .command code { --beside: 12.8em; flex: 1; min-width: 0; padding: 1em 1.1em; font: 500 1.1em/1.4 ui-monospace, Menlo, monospace;
-    font-size: clamp(14px, calc((100cqw - var(--beside)) / 33.4), 1.1em); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: pre;
+  .command { display: flex; flex-wrap: wrap; align-items: stretch; border-radius: .8em; background: #000; overflow: hidden; }
+  /* Sized so the longest command fits beside its button, and the same for both. Where it can't, it fades out. */
+  .command code { --beside: 5.8em; flex: 1; min-width: 0; padding: .8em 1.1em; font: 500 1.1em/1.4 ui-monospace, Menlo, monospace;
+    font-size: clamp(12.5px, calc((100cqw - var(--beside)) / 33.4), 1.1em); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: pre;
     mask-image: linear-gradient(to right, #000 calc(100% - 1.1em), transparent); }
   #copy { flex: none; min-width: 5.6em; padding: 0 1.2em; border: 0; font: 650 1em system-ui, sans-serif; color: #fff; background: var(--signal); cursor: pointer; }
   #copy:hover { background: #b93109; }
-  .systems { flex: none; display: flex; gap: .25em; padding: .45em; background: #17181b; }
-  .systems button { display: flex; align-items: center; justify-content: center; gap: .5em; min-width: 2.9em; padding: 0 .7em; border: 0; border-radius: .5em; font: 600 1em system-ui, sans-serif; color: var(--dim); background: none; cursor: pointer; }
+  .systems { flex: 1 0 100%; display: flex; gap: .25em; padding: .35em; background: #17181b; }
+  .systems button { flex: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; gap: .5em; min-width: 2.9em; padding: 0 .7em; border: 0; border-radius: .5em; font: 600 1em system-ui, sans-serif; color: var(--dim); background: none; cursor: pointer; }
   .systems button:hover { color: #fff; }
   .systems button[aria-pressed="true"] { color: #fff; background: #3a3d45; }
   .systems svg { width: 1.35em; height: 1.35em; fill: currentColor; }
-  .systems span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hint { margin-top: .8em; color: var(--dim); }
   .hint button { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--on-road); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   /* Both versions sit in the same place and only one shows, so switching moves nothing. */
   .either { display: grid; }
   .either > * { grid-area: 1 / 1; }
-  .facts { display: grid; grid: repeat(4, auto) / auto-flow auto; column-gap: 2.6em; padding: 0; list-style: none; line-height: 1.65; }
+  .facts { display: grid; grid: repeat(4, auto) / auto-flow auto; font-size: .92em; column-gap: 2em; padding: 0; list-style: none; line-height: 1.65; }
   .facts li { white-space: nowrap; }
   .facts li { position: relative; padding-left: 1.5em; }
   .facts li::before { content: "★"; position: absolute; left: 0; color: #ff5421; }
 
-  /* Laptops: the two icons move above the command, which leaves room for the facts beside it. */
-  @media (max-width: 1500px) {
-    .road { column-gap: 2.6em; }
-    .command { flex-wrap: wrap; } .command code { --beside: 5.8em; padding-block: .8em; }
-    .systems { flex: 1 0 100%; padding: .35em; } .systems button { flex: 1; min-height: 2em; } .systems span { position: static; width: auto; height: auto; clip-path: none; }
-    .facts { font-size: .92em; column-gap: 2em; }
-  }
-  /* Tablets: the facts go below. */
-  @media (max-width: 1150px) { .install { flex-basis: 100%; max-width: none; } .facts { grid: repeat(3, auto) / auto-flow auto; width: 100%; justify-content: space-between; } }
+  /* Small laptops and tablets: the facts go below. */
+  @media (max-width: 1300px) { .install { flex-basis: 100%; max-width: none; } .facts { grid: repeat(3, auto) / auto-flow auto; width: 100%; justify-content: space-between; } }
   @media (max-width: 860px) { .facts { grid: repeat(4, auto) / auto-flow auto; justify-content: start; column-gap: 3em; } }
   /* Phones. */
   @media (max-width: 640px) { .systems button { min-height: 2.6em; } .facts { grid: none; font-size: 1em; } .facts li { white-space: normal; } }
@@ -108,8 +100,8 @@
 
 <div class="sky">
   <header>
-    <h1><span>Send photos and files</span> <span>from Android to <b class="kind">Mac</b>.</span></h1>
-    <p class="lead">Tap Share on your phone, and a little red car brings it to your <span class="kind">Mac</span> in seconds. Links and text too, and it works both ways.</p>
+    <h1><span>Send photos and files</span> <span>from Android to <b>Mac&nbsp;/&nbsp;PC.</b></span></h1>
+    <p class="lead">Tap Share on your phone, and a little red car brings it to your Mac or PC in seconds. Links and text too, and it works both ways.</p>
   </header>
   <div class="scene" id="scene">
     <button class="car" id="car" type="button" aria-label="Send the car round again">
@@ -150,7 +142,7 @@
     <li>Kept for 24 hours, unless you save it</li>
     <li>Works on Wi-Fi and mobile data</li>
     <li>Encrypted, no account</li>
-    <li class="either"><span data-for="mac">macOS 14+ and Android 10+</span><span data-for="windows">Windows 10+ and Android 10+</span><span data-for="phone">Mac, Windows and Android 10+</span></li>
+    <li>macOS 14+, Windows 10+, Android 10+</li>
     <li><a href="https://github.com/jazxy2live/shoooot">See how it works</a></li>
   </ul>
 </div>
@@ -184,8 +176,8 @@
   const $ = (id) => document.getElementById(id);
   const [command, copy] = [$("command"), $("copy")];
   const systems = {
-    mac: { kind: "Mac", short: "npx jazxy2live/shoooot", plain: "curl -fsSL https://jazxy2live.github.io/shoooot/get | sh" },
-    windows: { kind: "PC", plain: "irm https://jazxy2live.github.io/shoooot/win | iex" },
+    mac: { short: "npx jazxy2live/shoooot", plain: "curl -fsSL https://jazxy2live.github.io/shoooot/get | sh" },
+    windows: { plain: "irm https://jazxy2live.github.io/shoooot/win | iex" },
   };
   const isPhone = /Android|iPhone|iPod/.test(navigator.userAgent);
   document.documentElement.classList.toggle("phone", isPhone);
@@ -193,10 +185,9 @@
   let hasNode = true;
 
   function draw() {
-    const { kind, short, plain } = systems[system];
+    const { short, plain } = systems[system];
     command.textContent = (hasNode && short) || plain;
-    for (const place of document.querySelectorAll(".kind")) place.textContent = isPhone ? "Mac or PC" : kind;
-    for (const version of document.querySelectorAll("[data-for]")) version.style.visibility = version.dataset.for === (isPhone ? "phone" : system) ? "" : "hidden";
+    for (const version of document.querySelectorAll("[data-for]")) version.style.visibility = version.dataset.for === system ? "" : "hidden";
     for (const button of document.querySelectorAll("[data-system]")) button.setAttribute("aria-pressed", button.dataset.system === system);
     $("node").textContent = hasNode ? "Don't have Node?" : "Use npx instead";
   }
