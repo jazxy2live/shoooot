@@ -59,6 +59,9 @@ final class Director {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
+        // Saying so out loud makes the window catch the mouse where nothing is drawn, too. Otherwise a
+        // file dropped between the car and its trailer would fall through to whatever is behind.
+        panel.ignoresMouseEvents = false
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .none

@@ -84,19 +84,24 @@ Set-Clipboard 'Copied on Windows'; Start-Sleep 1
 [Hands]::Alt(0x38); Start-Sleep 2; Picture '6-sent-copied'
 [Hands]::Alt(0x38); Start-Sleep -Milliseconds 400; [Hands]::Alt(0x38); Start-Sleep 1; Picture '7-not-twice'
 
-Start-Process explorer "/select,$folder\Notes.txt"; Start-Sleep 4
-[Hands]::Alt(0x38); Start-Sleep 3; Picture '8-sent-selected'
-
-$shell = (New-Object -ComObject Shell.Application).Windows() | Where-Object { [IntPtr]$_.HWND -eq [Hands]::GetForegroundWindow() } | Select-Object -First 1
+function FileNamed($name) {
+  $shell = (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -match 'dropped' } | Select-Object -First 1
+  # Explorer hides the ending.
+  $named = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $name
+  $row = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$shell.HWND).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $named)
+  if ($row) { $r = $row.Current.BoundingRectangle; return @{ X = [int]($r.X + 40); Y = [int]($r.Y + $r.Height / 2) } }
+}
+Start-Process explorer $folder; Start-Sleep 4
+$shell = (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -match 'dropped' } | Select-Object -First 1
 [Hands]::MoveWindow([IntPtr]$shell.HWND, 40, 260, 800, 460, $true) | Out-Null; Start-Sleep 1
-# Explorer hides the ".png".
-$file = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$shell.HWND).FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-  (New-Object System.Windows.Automation.OrCondition (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Icon'),
-    (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Icon.png')))
-$target = Find 'Send what I copied'
-Check 'has a file and the car to try with' ($file -and $target)
-if ($file -and $target) { $r = $file.Current.BoundingRectangle; [Hands]::Drag([int]($r.X + 30), [int]($r.Y + $r.Height / 2), $target.X, ($target.Y - 40)) }
+$notes = FileNamed 'Notes'; $icon = FileNamed 'Icon'; $target = Find 'Send what I copied'
+Check 'has files and the car to try with' ($notes -and $icon -and $target)
+[Hands]::Click($notes.X, $notes.Y); Start-Sleep 1
+[Hands]::Alt(0x38); Start-Sleep 2; Picture '8-sent-selected'
+# Into the gap between the car and its trailer.
+[Hands]::Drag($icon.X, $icon.Y, $target.X, ($target.Y - 40))
 Start-Sleep 2; Picture '9-dropped-on-car'; [Hands]::Away()
+Check 'leaves the dropped file where it was' (Test-Path "$folder\Icon.png")
 
 $heard = Receive-Job $listening -Wait; $heard | ForEach-Object { Write-Host "        phone: $_" }
 Check 'Alt+8 sends what was copied' (@($heard -match 'Copied on Windows').Count -ge 1)

@@ -109,7 +109,9 @@ sealed class Road : Window
 
         SetWaiting(false);
         car.ToolTip = "Drag me to take everything";
-        car.Background = Brushes.Transparent;
+        // All but invisible. Where nothing at all is drawn, Windows lets things fall through, and a file
+        // dropped between the car and its trailer would land on the desktop behind.
+        car.Background = new SolidColorBrush(Color.FromArgb(1, 255, 255, 255));
         DragFrom(car);
         patience.Tick += (_, _) => CountQuiet();
         shelf.Changed += ForgetMissing;
