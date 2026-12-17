@@ -73,7 +73,8 @@ $away | ForEach-Object { Write-Host "        $_" }
 Check 'takes things from another network' (@($away | Where-Object { $_ -match ': (ok|have)$' }).Count -eq 2)
 Check 'byte for byte as well' (@(Get-ChildItem "$env:LOCALAPPDATA\Shoooot\items" -Recurse -Filter 'Card*.png' | Where-Object { (Get-FileHash $_.FullName).Hash -eq (Get-FileHash docs/card.png).Hash }).Count -eq 2)
 $strange = [IO.Path]::GetTempFileName(); [IO.File]::WriteAllBytes($strange, [byte[]](1..32))
-& node protocol/fake-phone.mjs $strange "far:$call" hello 'Stranger' 2>&1 | Out-Null
+# Its complaint is expected, and PowerShell would stop at it.
+& cmd /c "node protocol/fake-phone.mjs `"$strange`" `"far:$call`" hello Stranger >nul 2>&1"
 Check 'and not from a stranger' ($LASTEXITCODE -ne 0)
 
 $folder = 'C:\dropped'; New-Item -ItemType Directory -Force $folder | Out-Null
