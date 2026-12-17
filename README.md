@@ -1,7 +1,8 @@
 # Shoooot
 
-Share something on your Android phone, and a little red car drives onto your Mac or PC and prints it out.
-Drag it wherever you need it. It works the other way too.
+Send photos and files from Android to Mac or PC. Tap Share on your phone, and a little red car brings
+it to your computer in seconds, ready to drag wherever you need it. Links and text too, and it works
+both ways.
 
 **[jazxy2live.github.io/shoooot](https://jazxy2live.github.io/shoooot/)**
 

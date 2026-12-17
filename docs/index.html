@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shoooot: from your Android to your Mac or PC</title>
-<meta name="description" content="Share something on your Android phone, and a little red car drives onto your Mac or PC and prints it out.">
-<meta property="og:title" content="Shoooot">
-<meta property="og:description" content="Share something on your Android phone, and a little red car drives onto your Mac or PC and prints it out.">
+<title>Shoooot: send photos and files from Android to Mac or PC</title>
+<meta name="description" content="Tap Share on your Android phone, and a little red car brings it to your Mac or PC in seconds. Photos, files, links and text, both ways.">
+<meta property="og:title" content="Send photos and files from Android to Mac or PC">
+<meta property="og:description" content="Tap Share on your Android phone, and a little red car brings it to your Mac or PC in seconds. Photos, files, links and text, both ways.">
 <meta property="og:image" content="https://jazxy2live.github.io/shoooot/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -52,7 +52,7 @@
   .command { display: flex; align-items: stretch; border-radius: .8em; background: #000; overflow: hidden; }
   /* Sized so the longest command fits beside its buttons, and the same for both. Where it can't, it fades out. */
   .command code { --beside: 12.8em; flex: 1; min-width: 0; padding: 1em 1.1em; font: 500 1.1em/1.4 ui-monospace, Menlo, monospace;
-    font-size: clamp(14px, calc((100cqw - var(--beside)) / 32.8), 1.1em); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: pre;
+    font-size: clamp(14px, calc((100cqw - var(--beside)) / 33.4), 1.1em); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: pre;
     mask-image: linear-gradient(to right, #000 calc(100% - 1.1em), transparent); }
   #copy { flex: none; min-width: 5.6em; padding: 0 1.2em; border: 0; font: 650 1em system-ui, sans-serif; color: #fff; background: var(--signal); cursor: pointer; }
   #copy:hover { background: #b93109; }
@@ -64,24 +64,34 @@
   .systems span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hint { margin-top: .8em; color: var(--dim); }
   .hint button { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--on-road); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  @media (max-width: 1100px) {
-    .command { flex-wrap: wrap; } .command code { --beside: 5.8em; }
-    .systems { flex: 1 0 100%; } .systems button { flex: 1; min-height: 2.5em; } .systems span { position: static; width: auto; height: auto; clip-path: none; }
-  }
-  @media (max-width: 480px) { h1 { font-size: min(10.4vw, 46px); } .command code { padding-inline: .85em; } #copy { min-width: 4.8em; padding: 0 1em; } }
   /* Both versions sit in the same place and only one shows, so switching moves nothing. */
   .either { display: grid; }
   .either > * { grid-area: 1 / 1; }
-  .facts { padding: 0; list-style: none; line-height: 1.65; }
+  .facts { display: grid; grid: repeat(4, auto) / auto-flow auto; column-gap: 2.6em; padding: 0; list-style: none; line-height: 1.65; }
+  .facts li { white-space: nowrap; }
   .facts li { position: relative; padding-left: 1.5em; }
   .facts li::before { content: "★"; position: absolute; left: 0; color: #ff5421; }
+
+  /* Laptops: the two icons move above the command, which leaves room for the facts beside it. */
+  @media (max-width: 1500px) {
+    .road { column-gap: 2.6em; }
+    .command { flex-wrap: wrap; } .command code { --beside: 5.8em; padding-block: .8em; }
+    .systems { flex: 1 0 100%; padding: .35em; } .systems button { flex: 1; min-height: 2em; } .systems span { position: static; width: auto; height: auto; clip-path: none; }
+    .facts { font-size: .92em; column-gap: 2em; }
+  }
+  /* Tablets: the facts go below. */
+  @media (max-width: 1150px) { .install { flex-basis: 100%; max-width: none; } .facts { grid: repeat(3, auto) / auto-flow auto; width: 100%; justify-content: space-between; } }
+  @media (max-width: 860px) { .facts { grid: repeat(4, auto) / auto-flow auto; justify-content: start; column-gap: 3em; } }
+  /* Phones. */
+  @media (max-width: 640px) { .systems button { min-height: 2.6em; } .facts { grid: none; font-size: 1em; } .facts li { white-space: normal; } }
+  @media (max-width: 480px) { h1 { font-size: min(9.5vw, 46px); } .command code { padding-inline: .85em; } #copy { min-width: 4.8em; padding: 0 1em; } }
   :focus-visible { outline: 3px solid #fff; outline-offset: -3px; border-radius: 6px; }
 </style>
 
 <div class="sky">
   <header>
-    <h1><span>From your Android</span> <span>to your <b class="kind">Mac</b>, by car.</span></h1>
-    <p class="lead">Share something on your phone, and a little red car prints it on your <span class="kind">Mac</span>. It drives the other way too.</p>
+    <h1><span>Send photos and files</span> <span>from Android to <b class="kind">Mac</b>.</span></h1>
+    <p class="lead">Tap Share on your phone, and a little red car brings it to your <span class="kind">Mac</span> in seconds. Links and text too, and it works both ways.</p>
   </header>
   <div class="scene" id="scene">
     <button class="car" id="car" type="button" aria-label="Send the car round again">
@@ -112,6 +122,10 @@
     </div>
   </div>
   <ul class="facts">
+    <li>Photos and screenshots, full quality</li>
+    <li>Files, links and text</li>
+    <li>10 MB per item (adjustable in code)</li>
+    <li>Kept for 24 hours, unless you save it</li>
     <li>Stays on your own Wi-Fi</li>
     <li>Encrypted, no account</li>
     <li class="either"><span data-for="mac">macOS 14+ and Android 10+</span><span data-for="windows">Windows 10+ and Android 10+</span></li>
