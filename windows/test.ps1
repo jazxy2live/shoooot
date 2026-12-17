@@ -85,15 +85,14 @@ Set-Clipboard 'Copied on Windows'; Start-Sleep 1
 [Hands]::Alt(0x38); Start-Sleep -Milliseconds 400; [Hands]::Alt(0x38); Start-Sleep 1; Picture '7-not-twice'
 
 function FileNamed($name) {
-  $shell = (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -match 'dropped' } | Select-Object -First 1
   # Explorer hides the ending.
   $named = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $name
-  $row = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$shell.HWND).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $named)
+  $row = [System.Windows.Automation.AutomationElement]::FromHandle($script:explorer).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $named)
   if ($row) { $r = $row.Current.BoundingRectangle; return @{ X = [int]($r.X + 40); Y = [int]($r.Y + $r.Height / 2) } }
 }
-Start-Process explorer $folder; Start-Sleep 4
-$shell = (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -match 'dropped' } | Select-Object -First 1
-[Hands]::MoveWindow([IntPtr]$shell.HWND, 40, 260, 800, 460, $true) | Out-Null; Start-Sleep 1
+Start-Process explorer "/select,$folder\Card.png"; Start-Sleep 4
+$script:explorer = [Hands]::GetForegroundWindow()
+[Hands]::MoveWindow($explorer, 40, 260, 800, 460, $true) | Out-Null; Start-Sleep 1
 $notes = FileNamed 'Notes'; $icon = FileNamed 'Icon'; $target = Find 'Send what I copied'
 Check 'has files and the car to try with' ($notes -and $icon -and $target)
 [Hands]::Click($notes.X, $notes.Y); Start-Sleep 1
