@@ -42,7 +42,7 @@ class Arrivals(private val context: Context) {
 
     /** Android lets any app write the clipboard, though only the one in front can read it. */
     private fun copy(text: String) =
-        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("From your Mac", text))
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("From your computer", text))
 
     private fun save(id: String, meta: JSONObject, file: ByteArray) {
         val isImage = meta.getString("kind") == "image"

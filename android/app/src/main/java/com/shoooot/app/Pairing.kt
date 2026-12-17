@@ -55,7 +55,7 @@ class Pairing(
             Pairing(
                 link = link.trim(),
                 key = PairKey(Base64.getUrlDecoder().decode(values.getValue("k"))),
-                macName = values["n"]?.ifBlank { null } ?: "your Mac",
+                macName = values["n"]?.ifBlank { null } ?: "your computer",
                 hosts = values.getValue("h").split(",").filter { it.isNotBlank() }.also { require(it.isNotEmpty()) },
                 port = port,
                 relay = values["r"]?.trimEnd('/')?.also { require(Regex("https?://[^/?#]+").matches(it)) },

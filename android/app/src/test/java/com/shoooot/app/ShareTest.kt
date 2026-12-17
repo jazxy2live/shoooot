@@ -158,7 +158,7 @@ class ShareTest {
         assertEquals(View.GONE, label.visibility)
         ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS)
         assertEquals(View.VISIBLE, label.visibility)
-        assertEquals("1 item is waiting for your Mac", label.text.toString())
+        assertEquals("1 item is waiting for your computer", label.text.toString())
         Outbox(app).entries().forEach { it.delete() }
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
         assertEquals(View.GONE, label.visibility)
