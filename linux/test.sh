@@ -83,6 +83,29 @@ sleep 1.5
 picture 7-back
 check 'Ctrl+Alt+7 sends it away and brings it back' '[ "$(car_x "$out/6-away.png")" = -1 ] && [ "$(car_x "$out/7-back.png")" -gt 0 ]'
 
+# Into a folder: everything, by its handle on the road.
+dropped=$(mktemp -d)
+pcmanfm --no-desktop "$dropped" >/dev/null 2>&1 &
+files=$!
+sleep 4
+xdotool search --sync --onlyvisible --class pcmanfm windowmove 60 320 windowsize 900 520 >/dev/null 2>&1
+sleep 1
+x=$(car_x "$out/7-back.png")
+if [ "$x" -gt 0 ]; then
+  handle=$((x - 5 + 240 + 8 + 30))
+  xdotool mousemove "$handle" 153 sleep 0.3 mousedown 1
+  for step in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    xdotool mousemove $((handle - (handle - 500) * step / 20)) $((153 + (600 - 153) * step / 20)) sleep 0.04
+  done
+  sleep 0.5
+  xdotool mouseup 1
+  sleep 2
+fi
+picture 7b-dragged
+check 'drags everything into a folder' '[ "$(ls "$dropped" | wc -l)" -ge 3 ] && cmp "$dropped/Card.png" docs/card.png'
+kill $files 2>/dev/null
+xdotool mousemove 300 900
+
 phone listen 40 >"$samples/heard" &
 listening=$!
 sleep 3
@@ -136,7 +159,7 @@ sleep 1
 picture 14-dark-welcome
 check 'gives GNOME its shortcuts' 'gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings | grep -q shoooot-send'
 check '... that run it' 'gsettings get org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/shoooot-send/ command | grep -q -- "--send"'
-check 'starts at login once paired' '[ -f "$HOME/.config/autostart/io.github.jazxy2live.Shoooot.desktop" ]'
+check 'starts at login once paired' '[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/io.github.jazxy2live.Shoooot.desktop" ]'
 check 'still running in the dark' 'kill -0 $run'
 if [ -f "$data/errors.txt" ]; then head -n 40 "$data/errors.txt"; failures="$failures; errors in the dark"; fi
 kill $run

@@ -54,7 +54,7 @@ jobs:
       - name: What it's built with, and a desktop to try it on
         run: |
           sudo apt-get update -q
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends libgtk-3-dev xvfb openbox xcompmgr xdotool xclip \
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends libgtk-3-dev xvfb openbox xcompmgr pcmanfm xdotool xclip \
             imagemagick python3-pil dbus-x11 dconf-service dconf-gsettings-backend gnome-settings-daemon-common fonts-dejavu-core
           rustup update stable --no-self-update
           rustup default stable

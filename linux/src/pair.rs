@@ -56,6 +56,9 @@ pub fn is_dark() -> bool {
         .unwrap_or(false)
 }
 
+/// Wide enough for the code and its words side by side, and the same for the welcome.
+const WIDTH: i32 = 700;
+
 thread_local! {
     static STYLE: RefCell<Option<gtk::CssProvider>> = const { RefCell::new(None) };
 }
@@ -116,7 +119,7 @@ impl PairWindow {
         window.style_context().add_class("shoooot");
         window.set_title("Shoooot");
         window.set_icon_name(Some(desktop::APP_ID));
-        window.set_default_size(620, -1);
+        window.set_size_request(WIDTH, -1);
         window.set_resizable(false);
         window.set_position(gtk::WindowPosition::Center);
         let pair = Rc::new(Self { window, link: RefCell::new(None), showing_welcome: RefCell::new(false) });
@@ -143,7 +146,7 @@ impl PairWindow {
         }
         self.window.add(content);
         content.show_all();
-        self.window.resize(620, 1);
+        self.window.resize(WIDTH, 1);
     }
 
     /// Shows the code again, if what it says has changed.
@@ -245,16 +248,15 @@ impl PairWindow {
         column.add(&picture);
         column.add(&heading(&format!("{phone} is paired")));
         column.add(&spaced(words("You won't need this window again. Here's all there is to it:", "quiet")));
-        column.add(&tip("From your phone", "Share anything and tap Shoot it. The car brings it to the top right of your screen.", None));
+        column.add(&tip("From your phone", Some("Share anything and tap Shoot it. The car brings it to the top right of your screen."), None, None));
         match send_keys {
-            Some(keys) => column.add(&tip("To your phone", "Copy files or words, and press", Some(&keys))),
-            None => column.add(&tip("To your phone", "Copy files or words, click the Shoooot icon in your panel, and pick Send to phone.", None)),
+            Some(keys) => column.add(&tip("To your phone", None, Some("Copy files or words, and press"), Some(&keys))),
+            None => column.add(&tip("To your phone", Some("Copy files or words, click the Shoooot icon in your panel, and pick Send to phone."), None, None)),
         }
+        let kept = "Things are kept for a day, or longer if you save them.";
         match show_keys {
-            Some(keys) => {
-                column.add(&tip("The last 24 hours", "Things are kept for a day, or longer if you save them. To see them again, press", Some(&keys)))
-            }
-            None => column.add(&tip("The last 24 hours", "Things are kept for a day, or longer if you save them. To see them again, open Shoooot.", None)),
+            Some(keys) => column.add(&tip("The last 24 hours", Some(kept), Some("To see them again, press"), Some(&keys))),
+            None => column.add(&tip("The last 24 hours", Some(kept), Some("To see them again, open Shoooot from your apps."), None)),
         }
 
         let bottom = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -361,26 +363,34 @@ fn waiting() -> gtk::Box {
     row
 }
 
-fn tip(title: &str, text: &str, keys: Option<&str>) -> gtk::Box {
+/// A title, then some words, and a last line that ends with keys to press.
+fn tip(title: &str, text: Option<&str>, last: Option<&str>, keys: Option<&str>) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     row.set_margin_top(14);
     let name = words(title, "tip-title");
-    name.set_size_request(146, -1);
+    name.set_size_request(150, -1);
     name.set_valign(gtk::Align::Start);
     row.add(&name);
-    let right = gtk::Box::new(gtk::Orientation::Horizontal, 5);
-    let label = words(text, "tip");
-    label.set_max_width_chars(36);
-    right.add(&label);
-    if let Some(keys) = keys {
-        let caps = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        caps.set_valign(gtk::Align::End);
-        for key in keys.split('+') {
-            let cap = gtk::Label::new(Some(key));
-            cap.style_context().add_class("key");
-            caps.add(&cap);
+    let right = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    if let Some(text) = text {
+        let label = words(text, "tip");
+        label.set_max_width_chars(52);
+        right.add(&label);
+    }
+    if let Some(last) = last {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        line.add(&words(last, "tip"));
+        if let Some(keys) = keys {
+            let caps = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+            caps.set_valign(gtk::Align::Center);
+            for key in keys.split('+') {
+                let cap = gtk::Label::new(Some(key));
+                cap.style_context().add_class("key");
+                caps.add(&cap);
+            }
+            line.add(&caps);
         }
-        right.add(&caps);
+        right.add(&line);
     }
     row.add(&right);
     row
