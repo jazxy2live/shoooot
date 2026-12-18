@@ -1,0 +1,106 @@
+name: Linux
+on:
+  push:
+    paths: ["linux/**", "far/**", "docs/app/**", "docs/get", "protocol/**", ".github/workflows/linux.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  # Run by hand after a release: installs it the way people do, on a few kinds of Linux.
+  install:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:24.04", "ubuntu:22.04", "debian:12", "fedora:41", "archlinux:latest"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    steps:
+      - name: A desktop's worth of what it needs
+        run: |
+          if command -v apt-get; then apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq libgtk-3-0 curl wget procps; fi
+          if command -v dnf; then dnf install -yq gtk3 wget tar gzip procps-ng; fi
+          if command -v pacman; then pacman -Syu --noconfirm gtk3 wget tar gzip procps-ng; fi
+      - name: With curl
+        run: |
+          curl -fsSL https://jazxy2live.github.io/shoooot/get | sh
+          ~/.local/lib/shoooot/shoooot --version
+          test -f ~/.local/share/applications/io.github.jazxy2live.Shoooot.desktop
+      - name: Again, as an update, with wget
+        run: |
+          wget -qO- https://jazxy2live.github.io/shoooot/get | sh
+          ~/.local/bin/shoooot --version
+  build:
+    if: github.event_name != 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, cpu: x86_64 }
+          - { runner: ubuntu-22.04-arm, cpu: arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            linux/target
+            far/target
+          key: linux-${{ matrix.cpu }}-${{ hashFiles('linux/Cargo.lock', 'far/Cargo.lock', 'linux/src/**', 'far/src/**') }}
+          restore-keys: linux-${{ matrix.cpu }}-
+      - name: What it's built with, and a desktop to try it on
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends libgtk-3-dev xvfb openbox xcompmgr xdotool xclip \
+            imagemagick python3-pil dbus-x11 dconf-service dconf-gsettings-backend gnome-settings-daemon-common fonts-dejavu-core
+          rustup update stable --no-self-update
+          rustup default stable
+      # Built on the oldest Linux it's for, so that it runs on everything since.
+      - name: Build
+        working-directory: linux
+        run: |
+          export RUSTFLAGS="--remap-path-prefix=$PWD=linux --remap-path-prefix=$(dirname $PWD)/far=far --remap-path-prefix=$HOME=home"
+          cargo build --locked --release
+          (cd ../far && cargo build --locked --release --example call)
+      - name: Check it agrees with the other apps
+        run: linux/target/release/shoooot --check protocol/vectors.json
+      - name: Put it together
+        run: |
+          mkdir -p out/Shoooot/web
+          cp linux/target/release/shoooot linux/assets/icon.png out/Shoooot/
+          mv out/Shoooot/icon.png out/Shoooot/shoooot.png
+          cp docs/app/* out/Shoooot/web/
+          cp NOTICE out/Shoooot/NOTICE.txt
+          cp linux/THIRD-PARTY.txt out/Shoooot/
+          tar -czf Shoooot-Linux-${{ matrix.cpu }}.tar.gz -C out Shoooot
+          ls -l Shoooot-Linux-*.tar.gz
+          ldd out/Shoooot/shoooot
+      - name: Try it on a desktop
+        run: |
+          export DISPLAY=:99 HOME=$(mktemp -d)
+          Xvfb :99 -screen 0 1600x1000x24 +extension Composite &
+          sleep 2
+          openbox &
+          xcompmgr &
+          sleep 1
+          dbus-run-session -- sh linux/test.sh out/Shoooot pictures
+      - name: Install it the way people do
+        run: |
+          export HOME=$(mktemp -d)
+          mkdir releases && cp Shoooot-Linux-*.tar.gz releases/
+          (cd releases && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          SHOOOOT_RELEASES=http://127.0.0.1:8765 script -qec "sh docs/get" /dev/null | tee installed.txt
+          grep -q "Installed" installed.txt
+          ~/.local/lib/shoooot/shoooot --version
+          ~/.local/bin/shoooot --version
+          SHOOOOT_RELEASES=http://127.0.0.1:8765 sh docs/get | tee updated.txt
+          grep -q "Updated" updated.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "pictures-${{ matrix.cpu }}", path: pictures }
+      - uses: actions/upload-artifact@v4
+        with: { name: "Shoooot-Linux-${{ matrix.cpu }}", path: "Shoooot-Linux-${{ matrix.cpu }}.tar.gz" }

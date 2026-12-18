@@ -26,3 +26,4 @@ signing.properties
 windows/bin/
 windows/obj/
 out/
+linux/target/

@@ -1,7 +1,7 @@
 name: Windows
 on:
   push:
-    paths: ["windows/**", "far/**", "docs/app/**", "protocol/**", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "far/**", "docs/app/**", "docs/win", "protocol/**", ".github/workflows/windows.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,10 +12,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - name: With Windows PowerShell
+      - name: With Windows PowerShell, the way the website says
+        shell: cmd
+        run: |
+          powershell -c "irm https://jazxy2live.github.io/shoooot/win | iex"
+      - name: Check it
         shell: powershell
         run: |
-          irm https://jazxy2live.github.io/shoooot/win | iex
           Start-Sleep 5
           if (-not (Get-Process Shoooot -ErrorAction SilentlyContinue)) { throw 'not running' }
           (Get-Process Shoooot).Path
@@ -33,6 +36,33 @@ jobs:
           npx --yes jazxy2live/shoooot
           Start-Sleep 5
           if (@(Get-Process Shoooot).Count -ne 1) { throw 'not running once' }
+  # The installer on a PC as it comes, where PowerShell doesn't allow scripts, pasted into either window.
+  installer:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: The one from 1.3.0 failed there
+        shell: cmd
+        run: |
+          git show dd86e8b:docs/win > old-win.ps1
+          powershell -NoProfile -ExecutionPolicy Restricted -Command "iex (Get-Content -Raw old-win.ps1); if (Get-Process Shoooot -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }" && (echo The old installer worked after all & exit 0) || (echo As expected, the old installer fails without scripts & exit 0)
+      - name: In Command Prompt, scripts not allowed
+        shell: cmd
+        run: |
+          powershell -NoProfile -ExecutionPolicy Restricted -c "iex (Get-Content -Raw docs\win)"
+          if errorlevel 1 exit /b 1
+          powershell -NoProfile -c "Start-Sleep 5; if (-not (Get-Process Shoooot -ErrorAction SilentlyContinue)) { throw 'not running' }; (Get-Process Shoooot).Path"
+      - name: Again in PowerShell 7, as an update, scripts not allowed
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Restricted -c "iex (Get-Content -Raw docs/win)"
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Sleep 5
+          if (@(Get-Process Shoooot).Count -ne 1) { throw 'not running once' }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\Shoooot.lnk")) { throw 'no shortcut' }
   build:
     if: github.event_name != 'workflow_dispatch'
     runs-on: windows-latest

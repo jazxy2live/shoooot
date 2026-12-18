@@ -1,50 +1,247 @@
 #!/bin/sh
-# Installs Shoooot on a Mac, or updates it. The phone app comes with it.
+# Installs Shoooot on a Mac or a Linux computer, or updates it. The phone app comes with it.
 # https://github.com/jazxy2live/shoooot
 set -eu
 
+# SHOOOOT_RELEASES is for trying a build before it's released.
+releases=${SHOOOOT_RELEASES:-https://github.com/jazxy2live/shoooot/releases/latest/download}
+
 if [ -t 1 ]; then
-  orange=$(printf '\033[38;5;202m') bold=$(printf '\033[1m') dim=$(printf '\033[2m') plain=$(printf '\033[0m')
+  red=$(printf '\033[38;5;160m') dim=$(printf '\033[38;5;244m') bold=$(printf '\033[1m') plain=$(printf '\033[0m') live=1
 else
-  orange='' bold='' dim='' plain=''
+  red='' dim='' bold='' plain='' live=''
 fi
 
-fail() { printf '\n  %s\n\n' "$*" >&2; exit 1; }
-begin() { printf '  %-14s' "$1"; }
-done_() { printf '%s✓%s\n' "$orange" "$plain"; }
+say() { printf '  %s\n' "$*"; }
+quiet() { printf '  %s%s%s\n' "$dim" "$*" "$plain"; }
+fail() {
+  if [ -n "$live" ]; then printf '\r\033[K'; fi
+  printf '\n  %sx%s  %s\n' "$red" "$plain" "$1"
+  if [ -n "${2:-}" ]; then printf '     %s\n' "$2"; fi
+  printf '     %sOr download it yourself: https://github.com/jazxy2live/shoooot/releases/latest%s\n\n' "$dim" "$plain"
+  exit 1
+} >&2
+done_() {
+  printf '\r  %s✓%s  %-12s%s%s%s' "$red" "$plain" "$1" "$dim" "${2:-}" "$plain"
+  if [ -n "$live" ]; then printf '\033[K'; fi
+  printf '\n'
+}
+megabytes() { awk -v bytes="$1" 'BEGIN { printf "%.1f MB", bytes / 1048576 }'; }
 
-# In a function, so that nothing runs if this script arrives only halfway.
-main() {
-  [ "$(uname -s)" = Darwin ] || fail "Run this on your Mac. The phone app installs from there."
+# The little red car, drawn with half blocks: each letter is a colour, two rows to a line.
+car() {
+  awk -v indent="$1" '
+    BEGIN { split("R 160 D 124 K 234 T 237 S 252 B 195 W 230 Y 208 O 202", p, " "); for (i = 1; i < 18; i += 2) c[p[i]] = p[i + 1] }
+    { row[NR] = $0 }
+    END {
+      for (y = 1; y < NR; y += 2) {
+        line = sprintf("%" indent "s", "")
+        for (x = 1; x <= length(row[y]); x++) {
+          t = substr(row[y], x, 1); b = substr(row[y + 1], x, 1)
+          if (t == "." && b == ".") line = line "\033[0m "
+          else if (b == ".") line = line "\033[0;38;5;" c[t] "m▀"
+          else if (t == ".") line = line "\033[0;38;5;" c[b] "m▄"
+          else line = line "\033[0;38;5;" c[t] ";48;5;" c[b] "m▀"
+        }
+        printf "%s\033[0m\033[K\n", line
+      }
+    }' <<'EOF'
+................RRRRRRRRR.................
+..............RRKBBBBBBKRRRR..............
+............RRKBBBBBBBBKBBBBRRR...........
+..........RRKBBKBKBBBBBKBBBBBBRRRR.....KK.
+.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRKK.
+..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.
+.WWRRRRRRRRRRRRRRRRRRWWWRRRRRRRRRRRRRRRRRR
+WWWRRRRRKKKKKRRRRRRRWWWWWRRRRRRKKKKKRRRRRD
+RRRRRRRKTTTTTKRRRRRRWWWWWRRRRRKTTTTTKRRRRD
+YRRRRRKTTTSTTTKRRRRRRWWWRRRRRKTTTSTTTKRRRO
+DDDDDKTTSSSSSTTKDDDDDDDDDDDDKTTSSSSSTTKDDD
+.DDDDKTTSSSSSTTKDDDDDDDDDDDDKTTSSSSSTTKDD.
+......TTSSTSSTT..............TTSSTSSTT....
+......TTSSSSSTT..............TTSSSSSTT....
+.......TTSSSTT................TTSSSTT.....
+........TTTTT..................TTTTT......
+EOF
+}
+
+# It drives in from the right, and slows down as it arrives.
+arrive() {
+  columns=$(tput cols 2>/dev/null || echo 0)
+  if [ "$columns" -lt 80 ] || ! sleep 0.01 2>/dev/null; then car 2; return; fi
+  step=12
+  while [ $step -ge 0 ]; do
+    car $((2 + 30 * step * step / 144))
+    if [ $step -gt 0 ]; then printf '\033[8A'; sleep 0.02; fi
+    step=$((step - 1))
+  done
+}
+
+banner() {
+  printf '\n'
+  if [ -n "$live" ] && [ "${TERM:-dumb}" != dumb ]; then arrive; printf '\n'; fi
+  printf '  %sShoooot%s\n' "$bold" "$plain"
+  quiet "Photos, files and links between your phone and this $1."
+  printf '\n'
+}
+
+# curl on most computers, wget on the ones that don't have it.
+if command -v curl >/dev/null 2>&1; then
+  fetch() { curl -fsSL --retry 3 -o "$2" "$1"; }
+  size_of() { curl -fsSLI "$1" 2>/dev/null | tr -d '\r' | awk 'tolower($1) == "content-length:" { n = $2 } END { print n + 0 }'; }
+elif command -v wget >/dev/null 2>&1; then
+  fetch() { wget -q -O "$2" "$1"; }
+  size_of() { wget -q -S --spider "$1" 2>&1 | tr -d '\r' | awk 'tolower($1) == "content-length:" { n = $2 } END { print n + 0 }'; }
+else
+  fetch() { return 1; }
+fi
+
+bar() {
+  awk -v done="$1" -v total="$2" -v red="$red" -v dim="$dim" -v plain="$plain" 'BEGIN {
+    line = sprintf("\r  %s↓%s  Downloading  ", red, plain)
+    if (total > 0) {
+      filled = int(24 * done / total); if (filled > 24) filled = 24
+      line = line red; for (i = 0; i < 24; i++) { if (i == filled) line = line dim; line = line (i < filled ? "█" : "░") }
+      line = line plain sprintf("  %.1f of %.1f MB", done / 1048576, total / 1048576)
+    } else line = line sprintf("%.1f MB", done / 1048576)
+    printf "%s\033[K", line
+  }'
+}
+
+# Shows how far it has got while it downloads.
+download() {
+  total=0
+  if [ -n "$live" ]; then total=$(size_of "$1" || echo 0); fi
+  fetch "$1" "$2" &
+  pid=$!
+  if [ -n "$live" ]; then
+    while kill -0 "$pid" 2>/dev/null; do
+      got=0
+      if [ -f "$2" ]; then got=$(wc -c < "$2"); fi
+      bar "$got" "$total"
+      sleep 0.1 2>/dev/null || sleep 1
+    done
+  fi
+  wait "$pid" || fail "Couldn't download it. Check your internet connection, then try again."
+  bytes=$(wc -c < "$2" | tr -d ' ')
+}
+
+mac() {
   [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "Shoooot needs macOS 14 or later."
+  banner Mac
 
-  work=$(mktemp -d)
-  trap 'rm -rf "${work:?}"' EXIT
-  printf '\n  %s-=≡★%s  %sShoooot%s\n\n' "$orange" "$plain" "$bold" "$plain"
+  download "$releases/Shoooot.zip" "$work/Shoooot.zip"
+  ditto -x -k "$work/Shoooot.zip" "$work" 2>/dev/null || fail "The download is damaged. Please try again."
+  codesign --verify --deep --strict "$work/Shoooot.app" 2>/dev/null || fail "The download is damaged. Please try again."
+  version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$work/Shoooot.app/Contents/Info.plist" 2>/dev/null || true)
+  done_ Downloaded "Shoooot $version, $(megabytes "$bytes")"
 
-  begin Downloading
-  curl -fsSL --retry 3 -o "$work/Shoooot.zip" \
-    "https://github.com/jazxy2live/shoooot/releases/latest/download/Shoooot.zip" ||
-    fail "Couldn't download it. Check your connection and try again."
-  ditto -x -k "$work/Shoooot.zip" "$work"
-  codesign --verify --deep --strict "$work/Shoooot.app" 2>/dev/null ||
-    fail "The download is damaged. Please try again."
-  done_
-
-  begin Installing
   apps=/Applications
   if [ ! -w "$apps" ]; then
     apps="$HOME/Applications"
     mkdir -p "$apps"
   fi
+  is_update=''
+  if [ -d "$apps/Shoooot.app" ]; then is_update=1; fi
   if pkill -x Shoooot; then sleep 1; fi
   rm -rf "${apps:?}/Shoooot.app"
   ditto "$work/Shoooot.app" "$apps/Shoooot.app"
+  if [ -n "$is_update" ]; then done_ Updated "in $apps"; else done_ Installed "in $apps"; fi
   open "$apps/Shoooot.app"
-  done_
+  done_ Opened
 
-  printf '\n  Now scan the code on your screen with your phone.\n'
-  printf '  %sAlready paired? Look for the star in your menu bar.%s\n\n' "$dim" "$plain"
+  printf '\n'
+  if [ -n "$is_update" ]; then
+    say "All set. Your phone stays paired."
+    quiet "Shoooot is the star in your menu bar."
+  else
+    say "Now scan the code on your screen with your phone's camera."
+    quiet "Already paired? Look for the star in your menu bar."
+  fi
+  printf '\n'
+}
+
+# What to type to get GTK, the toolkit that draws Shoooot's windows. Most computers have it already.
+gtk_hint() {
+  if command -v apt-get >/dev/null 2>&1; then echo "sudo apt install libgtk-3-0"
+  elif command -v dnf >/dev/null 2>&1; then echo "sudo dnf install gtk3"
+  elif command -v pacman >/dev/null 2>&1; then echo "sudo pacman -S gtk3"
+  elif command -v zypper >/dev/null 2>&1; then echo "sudo zypper install libgtk-3-0"
+  else echo "your package manager (it's called GTK 3)"
+  fi
+}
+
+linux() {
+  case $(uname -m) in
+    x86_64 | amd64) cpu=x86_64 ;;
+    aarch64 | arm64) cpu=arm64 ;;
+    *) fail "Shoooot runs on 64-bit computers, Intel, AMD or ARM. This one is $(uname -m)." ;;
+  esac
+  libc=$(ldd --version 2>&1 | head -n 1 || true)
+  case $libc in
+    *musl*) fail "Shoooot needs a Linux with glibc, like Ubuntu, Fedora, Debian, Mint or Arch." ;;
+  esac
+  glibc=$(printf '%s' "$libc" | grep -oE '[0-9]+\.[0-9]+$' || true)
+  if [ -n "$glibc" ] && [ "${glibc%%.*}" -eq 2 ] && [ "${glibc#*.}" -lt 35 ]; then
+    fail "This Linux is too old for Shoooot." "It needs Ubuntu 22.04, Debian 12, Fedora 36, Mint 21, or newer."
+  fi
+  banner computer
+
+  download "$releases/Shoooot-Linux-$cpu.tar.gz" "$work/Shoooot.tar.gz"
+  tar -xzf "$work/Shoooot.tar.gz" -C "$work" 2>/dev/null || fail "The download is damaged. Please try again."
+  if ! version=$("$work/Shoooot/shoooot" --version 2>"$work/why"); then
+    if grep -q 'libgtk\|libgdk' "$work/why"; then
+      fail "Shoooot needs GTK, which draws its windows, and this computer doesn't have it." "Install it with: $(gtk_hint), then run this again."
+    fi
+    fail "Shoooot can't run on this computer: $(head -n 1 "$work/why")"
+  fi
+  done_ Downloaded "Shoooot $version, $(megabytes "$bytes")"
+
+  place="$HOME/.local/lib/shoooot"
+  is_update=''
+  if [ -x "$place/shoooot" ]; then is_update=1; fi
+  if pkill -x shoooot 2>/dev/null; then sleep 1; fi
+  rm -rf "${place:?}"
+  mkdir -p "$HOME/.local/lib"
+  mv "$work/Shoooot" "$place"
+  # Its entry among your apps, its icon, and `shoooot` to type.
+  "$place/shoooot" --install
+  if [ -n "$is_update" ]; then done_ Updated "in your apps"; else done_ Installed "in your apps"; fi
+
+  if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    # On its own, so that closing this terminal doesn't close it too.
+    if command -v setsid >/dev/null 2>&1; then
+      setsid "$place/shoooot" >/dev/null 2>&1 </dev/null &
+    else
+      nohup "$place/shoooot" >/dev/null 2>&1 </dev/null &
+    fi
+    done_ Opened
+    printf '\n'
+    if [ -n "$is_update" ]; then
+      say "All set. Your phone stays paired."
+      quiet "To see what came in, open Shoooot from your apps."
+    else
+      say "Now scan the code on your screen with your phone's camera."
+      quiet "Already paired? Open Shoooot from your apps to see what came in."
+    fi
+  else
+    printf '\n'
+    say "Open Shoooot from your apps, then scan the code with your phone's camera."
+  fi
+  printf '\n'
+}
+
+# In a function, so that nothing runs if this script arrives only halfway.
+main() {
+  command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 ||
+    fail "This needs curl or wget to download Shoooot." "Install one of them, then run this again."
+  work=$(mktemp -d)
+  trap 'rm -rf "${work:?}"' EXIT
+  case $(uname -s) in
+    Darwin) mac ;;
+    Linux) linux ;;
+    *) fail "Shoooot is for Macs, Windows PCs and Linux. On Windows, see https://jazxy2live.github.io/shoooot/" ;;
+  esac
 }
 
 main

@@ -4,7 +4,7 @@ One Mac and one or more phones share a **pair key**: 32 random bytes the Mac gen
 shows as a QR code. Everything else is derived from it, so there are no accounts.
 
 Items go straight to the Mac when both are on the same network. Otherwise the same conversation is
-carried by iroh, see "From another network". Windows PCs do everything a Mac does here.
+carried by iroh, see "From another network". Windows and Linux computers do everything a Mac does here.
 
 ## Pairing link
 

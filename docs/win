@@ -1,43 +1,173 @@
 # Installs Shoooot on a Windows PC, or updates it. The phone app comes with it.
 # https://github.com/jazxy2live/shoooot
+#
+# Uses only what every Windows 10 and 11 has, and nothing that PowerShell's script policy can block, so
+# it works on a PC as it comes. Kept to plain ASCII: PowerShell may read this file in an old encoding.
 & {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
-  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-  $tick = [char]0x221A
+  try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 
-  # Comes with Windows 10 and 11, except very old versions of 10.
-  $net = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction SilentlyContinue).Release
-  if (-not $net -or $net -lt 528040) { throw 'Shoooot needs an up to date Windows 10 or 11. Run Windows Update, then try again.' }
+  $from = 'https://github.com/jazxy2live/shoooot/releases/latest/download/Shoooot-Windows.zip'
+  $home_ = Join-Path $env:LOCALAPPDATA 'Programs\Shoooot'
+  # Started as `powershell -c "..."`, this is the only thing the window is for, so it may end with an error code.
+  $isOwnWindow = @([Environment]::GetCommandLineArgs() | Where-Object { $_ -match '^[-/](c|command|e|encodedcommand|f|file)$' }).Count -gt 0
+
+  $e = [char]27
+  $isLive = $true
+  try { $isLive = -not [Console]::IsOutputRedirected -and [Console]::WindowWidth -gt 0 } catch { $isLive = $false }
+  # Windows Terminal, and the classic console once it understands colour codes.
+  $isRich = $isLive -and ($env:WT_SESSION -or $Host.UI.SupportsVirtualTerminal)
+  # The classic console's font has no tick, but it has a square root, which looks like one.
+  $tick = if ($env:WT_SESSION) { [char]0x2713 } else { [char]0x221A }
+  $full = [char]0x2588; $empty = [char]0x2591
+
+  function Say($words, $color) { if ($color) { Write-Host "  $words" -ForegroundColor $color } else { Write-Host "  $words" } }
+  function Done($what, $detail) {
+    Write-Host "`r  " -NoNewline; Write-Host $tick -ForegroundColor Red -NoNewline
+    Write-Host ("  {0,-12}" -f $what) -NoNewline; Write-Host "$detail" -ForegroundColor DarkGray -NoNewline
+    if ($isRich) { Write-Host "$e[K" } else { Write-Host (' ' * 40) }
+  }
+  function Megabytes($bytes) { '{0:0.0} MB' -f ($bytes / 1MB) }
+
+  # The little red car, drawn with half blocks: each letter is a colour, two rows to a line.
+  $car = @(
+    '................RRRRRRRRR.................',
+    '..............RRKBBBBBBKRRRR..............',
+    '............RRKBBBBBBBBKBBBBRRR...........',
+    '..........RRKBBKBKBBBBBKBBBBBBRRRR.....KK.',
+    '.....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRKK.',
+    '..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.',
+    '.WWRRRRRRRRRRRRRRRRRRWWWRRRRRRRRRRRRRRRRRR',
+    'WWWRRRRRKKKKKRRRRRRRWWWWWRRRRRRKKKKKRRRRRD',
+    'RRRRRRRKTTTTTKRRRRRRWWWWWRRRRRKTTTTTKRRRRD',
+    'YRRRRRKTTTSTTTKRRRRRRWWWRRRRRKTTTSTTTKRRRO',
+    'DDDDDKTTSSSSSTTKDDDDDDDDDDDDKTTSSSSSTTKDDD',
+    '.DDDDKTTSSSSSTTKDDDDDDDDDDDDKTTSSSSSTTKDD.',
+    '......TTSSTSSTT..............TTSSTSSTT....',
+    '......TTSSSSSTT..............TTSSSSSTT....',
+    '.......TTSSSTT................TTSSSTT.....',
+    '........TTTTT..................TTTTT......'
+  )
+  $colors = @{ [int][char]'R' = 160; [int][char]'D' = 124; [int][char]'K' = 234; [int][char]'T' = 237; [int][char]'S' = 252; [int][char]'B' = 195; [int][char]'W' = 230; [int][char]'Y' = 208; [int][char]'O' = 202 }
+  $dot = [int][char]'.'
+  function Draw($indent) {
+    for ($y = 0; $y -lt $car.Count; $y += 2) {
+      $line = New-Object Text.StringBuilder
+      [void]$line.Append(' ' * $indent)
+      for ($x = 0; $x -lt $car[$y].Length; $x++) {
+        $top = [int]$car[$y][$x]; $bottom = [int]$car[$y + 1][$x]
+        if ($top -eq $dot -and $bottom -eq $dot) { [void]$line.Append("$e[0m ") }
+        elseif ($bottom -eq $dot) { [void]$line.Append("$e[0;38;5;$($colors[$top])m$([char]0x2580)") }
+        elseif ($top -eq $dot) { [void]$line.Append("$e[0;38;5;$($colors[$bottom])m$([char]0x2584)") }
+        else { [void]$line.Append("$e[0;38;5;$($colors[$top]);48;5;$($colors[$bottom])m$([char]0x2580)") }
+      }
+      Write-Host "$line$e[0m$e[K"
+    }
+  }
+  # It drives in from the right, and slows down as it arrives.
+  function Arrive {
+    $isWide = $false
+    try { $isWide = [Console]::WindowWidth -ge 80 } catch { }
+    if (-not $isWide) { Draw 2; return }
+    for ($i = 12; $i -ge 0; $i--) {
+      Draw (2 + [int](30 * [Math]::Pow($i / 12, 2)))
+      if ($i -gt 0) { Write-Host "$e[8A" -NoNewline; Start-Sleep -Milliseconds 22 }
+    }
+  }
+
+  function Bar($done, $total) {
+    $line = "`r  " + [char]0x2193 + "  Downloading "
+    if ($total -gt 0) {
+      $filled = [int][Math]::Floor(24 * $done / $total)
+      $line += ([string]$full * $filled) + ([string]$empty * (24 - $filled)) + '  ' + (Megabytes $done) + ' of ' + (Megabytes $total)
+    } else {
+      $line += Megabytes $done
+    }
+    Write-Host $line -NoNewline
+  }
+
+  function Download($path) {
+    $request = [Net.WebRequest]::Create($from)
+    $request.UserAgent = 'Shoooot installer'
+    $response = $request.GetResponse()
+    try {
+      $total = $response.ContentLength
+      $in = $response.GetResponseStream()
+      $out = [IO.File]::Create($path)
+      try {
+        $buffer = New-Object byte[] 65536
+        $done = 0
+        $drawn = [DateTime]::MinValue
+        while (($count = $in.Read($buffer, 0, $buffer.Length)) -gt 0) {
+          $out.Write($buffer, 0, $count)
+          $done += $count
+          if ($isLive -and ([DateTime]::UtcNow - $drawn).TotalMilliseconds -ge 60) { Bar $done $total; $drawn = [DateTime]::UtcNow }
+        }
+        if ($isLive) { Bar $done $total }
+      } finally { $out.Dispose(); $in.Dispose() }
+      if ($total -gt 0 -and $done -ne $total) { throw 'The download stopped halfway. Please try again.' }
+      return $done
+    } finally { $response.Close() }
+  }
 
   $work = Join-Path ([IO.Path]::GetTempPath()) ('shoooot-' + [Guid]::NewGuid().ToString('N'))
-  New-Item -ItemType Directory $work | Out-Null
   try {
     Write-Host ''
-    Write-Host '  -==*' -ForegroundColor Red -NoNewline; Write-Host '  Shoooot'
+    if ($isRich) { Arrive; Write-Host '' }
+    Say 'Shoooot'
+    Say 'Photos, files and links between your phone and this PC.' DarkGray
     Write-Host ''
-    Write-Host '  Downloading   ' -NoNewline
-    Invoke-WebRequest 'https://github.com/jazxy2live/shoooot/releases/latest/download/Shoooot-Windows.zip' -OutFile "$work\Shoooot.zip" -UseBasicParsing
-    Expand-Archive "$work\Shoooot.zip" $work
-    if (-not (Test-Path "$work\Shoooot\Shoooot.exe")) { throw 'The download is damaged. Please try again.' }
-    Write-Host $tick -ForegroundColor Red
 
-    Write-Host '  Installing    ' -NoNewline
-    $home_ = Join-Path $env:LOCALAPPDATA 'Programs\Shoooot'
+    # Comes with Windows 10 and 11, except very old versions of 10.
+    $net = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction SilentlyContinue).Release
+    if (-not $net -or $net -lt 528040) { throw 'Shoooot needs an up to date Windows 10 or 11. Run Windows Update, then try again.' }
+
+    New-Item -ItemType Directory $work | Out-Null
+    $zip = Join-Path $work 'Shoooot.zip'
+    try { $size = Download $zip }
+    catch [Net.WebException] { throw "Couldn't download it. Check your internet connection, then try again." }
+    # Not Expand-Archive: on a PC that doesn't allow scripts, PowerShell refuses to load it.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    try { [IO.Compression.ZipFile]::ExtractToDirectory($zip, $work) }
+    catch { throw 'The download is damaged. Please try again.' }
+    $exe = Join-Path $work 'Shoooot\Shoooot.exe'
+    if (-not (Test-Path $exe)) { throw 'The download is damaged. Please try again.' }
+    $version = (Get-Item $exe).VersionInfo.ProductVersion -replace '\+.*$', ''
+    Done 'Downloaded' "Shoooot $version, $(Megabytes $size)"
+
+    $isUpdate = Test-Path (Join-Path $home_ 'Shoooot.exe')
     Get-Process Shoooot -ErrorAction SilentlyContinue | ForEach-Object { $_ | Stop-Process -Force; $_.WaitForExit(5000) | Out-Null }
-    if (Test-Path $home_) { Remove-Item $home_ -Recurse -Force }
-    New-Item -ItemType Directory (Split-Path $home_) -Force | Out-Null
-    Move-Item "$work\Shoooot" $home_
+    try {
+      if (Test-Path $home_) { Remove-Item $home_ -Recurse -Force }
+      New-Item -ItemType Directory (Split-Path $home_) -Force | Out-Null
+      Move-Item (Join-Path $work 'Shoooot') $home_
+    } catch { throw "Couldn't replace the Shoooot that's there. Restart your PC, then try again." }
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Shoooot.lnk'))
-    $link.TargetPath = "$home_\Shoooot.exe"
+    $link.TargetPath = Join-Path $home_ 'Shoooot.exe'
     $link.Save()
-    Start-Process "$home_\Shoooot.exe"
-    Write-Host $tick -ForegroundColor Red
+    Done ($(if ($isUpdate) { 'Updated' } else { 'Installed' })) 'in your Start menu'
+
+    Start-Process (Join-Path $home_ 'Shoooot.exe')
+    Done 'Opened' ''
 
     Write-Host ''
-    Write-Host '  Now scan the code on your screen with your phone.'
-    Write-Host '  If Windows asks about the firewall, choose Allow.' -ForegroundColor DarkGray
+    if ($isUpdate) {
+      Say 'All set. Your phone stays paired.'
+      Say 'Shoooot is the star in the corner of your taskbar.' DarkGray
+    } else {
+      Say "Now scan the code on your screen with your phone's camera."
+      Say 'If Windows asks about the firewall, choose Allow.' DarkGray
+    }
     Write-Host ''
+  } catch {
+    $why = $_.Exception.Message
+    Write-Host ''
+    Write-Host '  x  ' -ForegroundColor Red -NoNewline
+    Write-Host $why
+    Say 'Or download it yourself: https://github.com/jazxy2live/shoooot/releases/latest' DarkGray
+    Write-Host ''
+    if ($isOwnWindow) { exit 1 }
   } finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
   }

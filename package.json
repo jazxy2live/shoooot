@@ -1,7 +1,7 @@
 {
   "name": "shoooot",
   "version": "1.3.0",
-  "description": "Send photos and files from Android to Mac or PC. Tap Share, and a little red car brings it over in seconds. Works both ways.",
+  "description": "Send photos and files from Android to Mac, Windows or Linux. Tap Share, and a little red car brings it over in seconds. Works both ways.",
   "homepage": "https://jazxy2live.github.io/shoooot/",
   "repository": "github:jazxy2live/shoooot",
   "license": "SEE LICENSE IN README.md",
@@ -13,12 +13,14 @@
   ],
   "os": [
     "darwin",
+    "linux",
     "win32"
   ],
   "keywords": [
     "android",
     "mac",
     "windows",
+    "linux",
     "share",
     "screenshots",
     "airdrop"
