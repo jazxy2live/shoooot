@@ -224,6 +224,9 @@ linux() {
       say "Now scan the code on your screen with your phone's camera."
       quiet "Already paired? Open Shoooot from your apps to see what came in."
     fi
+  elif [ -n "$is_update" ]; then
+    printf '\n'
+    say "All set. Your phone stays paired."
   else
     printf '\n'
     say "Open Shoooot from your apps, then scan the code with your phone's camera."

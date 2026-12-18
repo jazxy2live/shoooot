@@ -99,6 +99,7 @@ jobs:
           ~/.local/bin/shoooot --version
           SHOOOOT_RELEASES=http://127.0.0.1:8765 sh docs/get | tee updated.txt
           grep -q "Updated" updated.txt
+          grep -q "All set" updated.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "pictures-${{ matrix.cpu }}", path: pictures }
