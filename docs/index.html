@@ -54,7 +54,7 @@
   .command { display: flex; flex-wrap: wrap; align-items: stretch; border-radius: .8em; background: #000; overflow: hidden; }
   /* Sized so the longest command fits beside its button, and the same for all. Where it can't, it fades out. */
   .command code { --beside: 5.8em; flex: 1; min-width: 0; padding: .8em 1.1em; font: 500 1.1em/1.4 ui-monospace, Menlo, monospace;
-    font-size: clamp(12.5px, calc((100cqw - var(--beside)) / 39.4), 1.1em); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: pre;
+    font-size: clamp(12.5px, calc((100cqw - var(--beside)) / 42.5), 1.1em); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; white-space: pre;
     mask-image: linear-gradient(to right, #000 calc(100% - 1.1em), transparent); }
   #copy { flex: none; min-width: 5.6em; padding: 0 1.2em; border: 0; font: 650 1em system-ui, sans-serif; color: #fff; background: var(--signal); cursor: pointer; }
   #copy:hover { background: #b93109; }
@@ -73,11 +73,12 @@
   .facts li { position: relative; padding-left: 1.5em; }
   .facts li::before { content: "★"; position: absolute; left: 0; color: #ff5421; }
 
-  /* Small laptops and tablets: the facts go below. */
-  @media (max-width: 1300px) { .install { flex-basis: 100%; max-width: none; } .facts { grid: repeat(3, auto) / auto-flow auto; width: 100%; justify-content: space-between; } }
-  @media (max-width: 860px) { .facts { grid: repeat(4, auto) / auto-flow auto; justify-content: start; column-gap: 3em; } }
+  /* Laptops and tablets: the facts go below, so the longest command has the whole width. */
+  @media (max-width: 1500px) { .install { flex-basis: 100%; max-width: none; } .facts { grid: repeat(3, auto) / auto-flow auto; width: 100%; justify-content: space-between; } }
+  @media (max-width: 1100px) { .facts { grid: repeat(4, auto) / auto-flow auto; justify-content: start; column-gap: 3em; } }
+  @media (max-width: 760px) { .facts { grid: none; } .facts li { white-space: normal; } }
   /* Phones. */
-  @media (max-width: 640px) { .systems button { min-height: 2.6em; } .facts { grid: none; font-size: 1em; } .facts li { white-space: normal; } }
+  @media (max-width: 640px) { .systems button { min-height: 2.6em; } .facts { font-size: 1em; } }
   @media (max-width: 480px) { h1 { font-size: min(9.5vw, 46px); } .command code { padding-inline: .85em; } #copy { min-width: 4.8em; padding: 0 1em; } }
   /* Opened on a phone, where a command is no use. Everything here is sized for a thumb. */
   .onward { display: none; }
